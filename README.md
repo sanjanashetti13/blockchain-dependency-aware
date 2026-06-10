@@ -87,11 +87,19 @@ At runtime the dashboard uses **live** data from [mempool.space](https://mempool
 
 ## Presentation
 
-A full project walkthrough is available as a PowerPoint deck:
+A full project walkthrough is available as a **19-slide** PowerPoint deck:
 
 📎 [`ppt/AI-Driven-Block-Creation.pptx`](ppt/AI-Driven-Block-Creation.pptx)
 
-The deck covers blockchain/mempool fundamentals, the problem statement, dataset details, feature engineering, XGBRegressor & XGBRanker models, hybrid scoring, the three block-construction strategies (Miner / AI / Optimized), system architecture, and key results.
+| Section | Topics covered |
+|---------|----------------|
+| **Fundamentals** | Blockchain, mempool, miner, and block basics |
+| **Problem** | Fee-rate limitations and need for ML-based prioritization |
+| **Data & features** | Kaggle `bitcoin_data.parquet`, 12 engineered features |
+| **Models** | XGBRegressor (latency) and XGBRanker (learning-to-rank) |
+| **Approach** | Miner, AI, and Hybrid Optimized block construction |
+| **Architecture** | Live mempool → features → ML → hybrid scoring → dashboard |
+| **Results** | Block comparison and up to **16% utility** / **5% efficiency** gains vs. fee-rate baseline |
 
 ---
 
