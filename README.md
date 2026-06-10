@@ -1,8 +1,10 @@
-# AI-Assisted Pre-Consensus Block Construction
+# Pre-Consensus Block Optimization for Blockchain Systems using AI/ML
 
 Research prototype that simulates **Bitcoin-style block construction** from a live mempool. It compares classical miner heuristics against **gradient-boosted ML** (latency regression + learning-to-rank) and an **optimizer** that refines miner blocks using AI scores.
 
 Built for mempool intelligence research at **KLE Technological University**.
+
+**Team:** Pavan Nagesh · Sanjana Shetti · Sahana M · Rohan S Kabadi
 
 ---
 
@@ -17,6 +19,7 @@ Built for mempool intelligence research at **KLE Technological University**.
 - **Streamlit dashboard** — live operations console, block comparison, diagnostics, and model analysis
 - **Sequential block simulator** — multi-block chain experiments on a rolling mempool
 - **IEEE journal paper** — LaTeX source included (`IEEE_Journal_Paper.tex`)
+- **Project presentation** — slide deck in [`ppt/AI-Driven-Block-Creation.pptx`](ppt/AI-Driven-Block-Creation.pptx)
 
 ---
 
@@ -63,13 +66,15 @@ Pre-trained model artifacts are included under `saved_models/` so you can run th
 
 ## Training dataset
 
-The bundled XGBoost models (`regressor.pkl`, `ranker.pkl`, `hybrid_calibrator.pkl`) were trained offline on **`bitcoin_data.parquet`** — a historical Bitcoin mempool transaction corpus in Parquet format.
+The bundled XGBoost models (`regressor.pkl`, `ranker.pkl`, `hybrid_calibrator.pkl`) were trained offline on **`bitcoin_data.parquet`** — historical Bitcoin transactions derived from the Kaggle corpus below.
 
 | Detail | Value |
 |--------|-------|
 | **Dataset file** | `bitcoin_data.parquet` |
+| **Source** | [Crypto ETH BTC Data (Kaggle)](https://www.kaggle.com/datasets/byh850515/crypto-eth-btc-data) |
 | **Records (after feature engineering)** | 11,109,873 transactions |
-| **Key columns** | `found_at`, `mined_at`, `fee_rate`, `size`, `weight` |
+| **Raw columns used** | `fee`, `size`, `weight`, `found_time`, `mined_time` |
+| **Processed columns** | `found_at`, `mined_at`, `fee_rate`, `size`, `weight` |
 | **Regression target** | `log(1 + waittime)` where `waittime = mined_at − found_at` |
 | **Train / test split** | 80 / 20 (`random_state=42`) |
 | **Ranker grouping** | 300 s time windows (11,910 groups) |
@@ -77,7 +82,17 @@ The bundled XGBoost models (`regressor.pkl`, `ranker.pkl`, `hybrid_calibrator.pk
 
 At runtime the dashboard uses **live** data from [mempool.space](https://mempool.space); the historical parquet is only used for offline training and optional evaluation on the Model Analysis page.
 
-> **Note:** `bitcoin_data.parquet` is not included in this repository due to size. Place it at `datasets/bitcoin_data.parquet` to retrain or run offline evaluation.
+> **Note:** `bitcoin_data.parquet` is not included in this repository due to size. Download the [Kaggle dataset](https://www.kaggle.com/datasets/byh850515/crypto-eth-btc-data), preprocess it to parquet, and place it at `datasets/bitcoin_data.parquet` to retrain or run offline evaluation.
+
+---
+
+## Presentation
+
+A full project walkthrough is available as a PowerPoint deck:
+
+📎 [`ppt/AI-Driven-Block-Creation.pptx`](ppt/AI-Driven-Block-Creation.pptx)
+
+The deck covers blockchain/mempool fundamentals, the problem statement, dataset details, feature engineering, XGBRegressor & XGBRanker models, hybrid scoring, the three block-construction strategies (Miner / AI / Optimized), system architecture, and key results.
 
 ---
 
@@ -161,6 +176,8 @@ blockchain_ai/
 ├── saved_models/             # Pre-trained artifacts
 ├── datasets/                 # Optional seed / training data
 ├── paper_figures/            # Exported SVG figures
+├── ppt/
+│   └── AI-Driven-Block-Creation.pptx  # Project presentation
 └── IEEE_Journal_Paper.tex    # Journal manuscript source
 ```
 
@@ -182,12 +199,6 @@ Key settings live in `config.py`:
 This codebase supports work on **AI-assisted pre-consensus block construction** using gradient-boosted learning-to-rank and latency regression. See `IEEE_Journal_Paper.tex` for the full manuscript draft.
 
 **Disclaimer:** This is a research prototype. It does not implement proof-of-work, P2P propagation, or full Bitcoin Core policy. It focuses on candidate block construction and optimization before network consensus.
-
----
-
-## License
-
-Academic / research use. Add your preferred license before public release if required by your institution.
 
 ---
 
