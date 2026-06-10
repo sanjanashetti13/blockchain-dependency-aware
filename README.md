@@ -18,7 +18,6 @@ Built for mempool intelligence research at **KLE Technological University**.
 - **XGBoost models** — `XGBRegressor` (wait-time prediction) and `XGBRanker` (transaction ranking)
 - **Streamlit dashboard** — live operations console, block comparison, diagnostics, and model analysis
 - **Sequential block simulator** — multi-block chain experiments on a rolling mempool
-- **IEEE journal paper** — LaTeX source included (`IEEE_Journal_Paper.tex`)
 - **Project presentation** — slide deck in [`ppt/AI-Driven-Block-Creation.pptx`](ppt/AI-Driven-Block-Creation.pptx)
 
 ---
@@ -176,9 +175,8 @@ blockchain_ai/
 ├── saved_models/             # Pre-trained artifacts
 ├── datasets/                 # Optional seed / training data
 ├── paper_figures/            # Exported SVG figures
-├── ppt/
-│   └── AI-Driven-Block-Creation.pptx  # Project presentation
-└── IEEE_Journal_Paper.tex    # Journal manuscript source
+└── ppt/
+    └── AI-Driven-Block-Creation.pptx  # Project presentation
 ```
 
 ---
@@ -196,7 +194,7 @@ Key settings live in `config.py`:
 
 ## Research context
 
-This codebase supports work on **AI-assisted pre-consensus block construction** using gradient-boosted learning-to-rank and latency regression. See `IEEE_Journal_Paper.tex` for the full manuscript draft.
+This codebase supports work on **AI-assisted pre-consensus block construction** using gradient-boosted learning-to-rank and latency regression. See [`ppt/AI-Driven-Block-Creation.pptx`](ppt/AI-Driven-Block-Creation.pptx) for the project overview.
 
 **Disclaimer:** This is a research prototype. It does not implement proof-of-work, P2P propagation, or full Bitcoin Core policy. It focuses on candidate block construction and optimization before network consensus.
 
