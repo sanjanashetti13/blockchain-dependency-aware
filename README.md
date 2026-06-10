@@ -202,4 +202,5 @@ This codebase supports work on **AI-assisted pre-consensus block construction** 
 
 ## Acknowledgments
 
-KLE Technological University — Department of Computer Science and Engineering / Information Technology.
+KLE Technological University — Department of Computer Science and Engineering.
+
