@@ -4,7 +4,7 @@ Research prototype that simulates **Bitcoin-style block construction** from a li
 
 Built for mempool intelligence research at **KLE Technological University**.
 
-**Team:** Pavan Nagesh · Sanjana Shetti
+**Team:** [Pavan Nagesh](https://github.com/PavanNagesh) · [Sanjana Shetti](https://github.com/sanjanashetti13)
 
 ---
 
