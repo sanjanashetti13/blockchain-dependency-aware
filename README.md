@@ -61,6 +61,26 @@ Pre-trained model artifacts are included under `saved_models/` so you can run th
 
 ---
 
+## Training dataset
+
+The bundled XGBoost models (`regressor.pkl`, `ranker.pkl`, `hybrid_calibrator.pkl`) were trained offline on **`bitcoin_data.parquet`** — a historical Bitcoin mempool transaction corpus in Parquet format.
+
+| Detail | Value |
+|--------|-------|
+| **Dataset file** | `bitcoin_data.parquet` |
+| **Records (after feature engineering)** | 11,109,873 transactions |
+| **Key columns** | `found_at`, `mined_at`, `fee_rate`, `size`, `weight` |
+| **Regression target** | `log(1 + waittime)` where `waittime = mined_at − found_at` |
+| **Train / test split** | 80 / 20 (`random_state=42`) |
+| **Ranker grouping** | 300 s time windows (11,910 groups) |
+| **Training date** | 2026-05-29 (see `saved_models/model_metadata.json`) |
+
+At runtime the dashboard uses **live** data from [mempool.space](https://mempool.space); the historical parquet is only used for offline training and optional evaluation on the Model Analysis page.
+
+> **Note:** `bitcoin_data.parquet` is not included in this repository due to size. Place it at `datasets/bitcoin_data.parquet` to retrain or run offline evaluation.
+
+---
+
 ## Installation
 
 ```bash
@@ -109,7 +129,7 @@ The app loads models from `saved_models/`:
 
 ## Retrain models (optional)
 
-Training expects a large historical mempool parquet file. Place your dataset at `datasets/bitcoin_data.parquet` (or set paths in `config.py`), then:
+To retrain on the same corpus, place **`bitcoin_data.parquet`** at `datasets/bitcoin_data.parquet` (or update `DEFAULT_MEMPOOL_DATASET` in `config.py`), then:
 
 ```bash
 python training_pipeline.py
@@ -117,7 +137,7 @@ python training_pipeline.py
 
 This writes updated `.pkl` files and `model_metadata.json` into `saved_models/`.
 
-> **Note:** Full training data is not bundled in this repo. The included `datasets/seed_mempool_1m.parquet` (~40 MB) is only a seed cache for optional offline mempool simulation.
+> **Note:** The full `bitcoin_data.parquet` training file is not bundled in this repo. The smaller `datasets/seed_mempool_1m.parquet` (~40 MB) is only an optional seed cache for offline mempool simulation — it is **not** the dataset used to train the saved models.
 
 ---
 
