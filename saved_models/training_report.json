@@ -1,0 +1,212 @@
+{
+  "training_timestamp_utc": "2026-05-29T13:58:26.654500+00:00",
+  "dataset_path": "C:\\KLE\\KLE_Projects\\Blockchain proj docs\\bc-project\\bitcoin_data.parquet",
+  "data_source": "dataset:C:\\KLE\\KLE_Projects\\Blockchain proj docs\\bc-project\\bitcoin_data.parquet",
+  "dataset_rows_after_features": 11109873,
+  "feature_list": [
+    "fee_rate",
+    "size",
+    "weight",
+    "arrival_rank",
+    "mempool_density",
+    "fee_rank",
+    "fee_per_weight",
+    "tx_age_seconds",
+    "urgency_score",
+    "higher_fee_competitor_count",
+    "fee_gap_to_pool_max",
+    "relative_age_percentile"
+  ],
+  "split_ratio_test": 0.2,
+  "random_state": 42,
+  "grouping_strategy": "time_window",
+  "group_diagnostics": {
+    "num_groups": 11910,
+    "avg_group_size": 746.2550797649035,
+    "min_group_size": 6,
+    "max_group_size": 4617
+  },
+  "regressor_metrics": {
+    "rmse": 0.023329324328141596,
+    "r2": 0.9996783197579662,
+    "spearman": 0.9999883511301949
+  },
+  "ranker_metrics": {
+    "spearman": 0.5010689428141721
+  },
+  "feature_importance": {
+    "top_features": [
+      {
+        "feature": "tx_age_seconds",
+        "importance": 265.74896240234375,
+        "importance_pct": 59.84488604338719
+      },
+      {
+        "feature": "fee_rate",
+        "importance": 98.98699188232422,
+        "importance_pct": 22.29120744413917
+      },
+      {
+        "feature": "urgency_score",
+        "importance": 37.53707504272461,
+        "importance_pct": 8.453097833484206
+      },
+      {
+        "feature": "mempool_density",
+        "importance": 18.793014526367188,
+        "importance_pct": 4.232060974294308
+      },
+      {
+        "feature": "higher_fee_competitor_count",
+        "importance": 9.50434398651123,
+        "importance_pct": 2.140314594827184
+      },
+      {
+        "feature": "arrival_rank",
+        "importance": 8.490941047668457,
+        "importance_pct": 1.9121030419284
+      },
+      {
+        "feature": "weight",
+        "importance": 2.3996026515960693,
+        "importance_pct": 0.5403744418642742
+      },
+      {
+        "feature": "fee_per_weight",
+        "importance": 1.4795161485671997,
+        "importance_pct": 0.33317712517087256
+      },
+      {
+        "feature": "size",
+        "importance": 1.1224956512451172,
+        "importance_pct": 0.25277850090439064
+      },
+      {
+        "feature": "fee_rank",
+        "importance": 0.0,
+        "importance_pct": 0.0
+      }
+    ],
+    "fee_derived_importance_pct": 22.624384569310045,
+    "non_fee_importance_pct": 77.37561543068995,
+    "ranker_primarily_fee_driven": false,
+    "fee_dominance_warning_threshold_pct": 70.0,
+    "full_table": [
+      {
+        "feature": "tx_age_seconds",
+        "importance": 265.74896240234375,
+        "importance_pct": 59.84488604338719
+      },
+      {
+        "feature": "fee_rate",
+        "importance": 98.98699188232422,
+        "importance_pct": 22.29120744413917
+      },
+      {
+        "feature": "urgency_score",
+        "importance": 37.53707504272461,
+        "importance_pct": 8.453097833484206
+      },
+      {
+        "feature": "mempool_density",
+        "importance": 18.793014526367188,
+        "importance_pct": 4.232060974294308
+      },
+      {
+        "feature": "higher_fee_competitor_count",
+        "importance": 9.50434398651123,
+        "importance_pct": 2.140314594827184
+      },
+      {
+        "feature": "arrival_rank",
+        "importance": 8.490941047668457,
+        "importance_pct": 1.9121030419284
+      },
+      {
+        "feature": "weight",
+        "importance": 2.3996026515960693,
+        "importance_pct": 0.5403744418642742
+      },
+      {
+        "feature": "fee_per_weight",
+        "importance": 1.4795161485671997,
+        "importance_pct": 0.33317712517087256
+      },
+      {
+        "feature": "size",
+        "importance": 1.1224956512451172,
+        "importance_pct": 0.25277850090439064
+      },
+      {
+        "feature": "fee_rank",
+        "importance": 0.0,
+        "importance_pct": 0.0
+      },
+      {
+        "feature": "fee_gap_to_pool_max",
+        "importance": 0.0,
+        "importance_pct": 0.0
+      },
+      {
+        "feature": "relative_age_percentile",
+        "importance": 0.0,
+        "importance_pct": 0.0
+      }
+    ]
+  },
+  "artifacts": {
+    "regressor": "C:\\KLE\\KLE_Projects\\Blockchain proj docs\\bc-project\\blockchain_ai\\saved_models\\regressor.pkl",
+    "ranker": "C:\\KLE\\KLE_Projects\\Blockchain proj docs\\bc-project\\blockchain_ai\\saved_models\\ranker.pkl",
+    "calibrator": "C:\\KLE\\KLE_Projects\\Blockchain proj docs\\bc-project\\blockchain_ai\\saved_models\\hybrid_calibrator.pkl"
+  },
+  "feature_reference_stats": {
+    "fee_rate": {
+      "mean": 3.844532246228197,
+      "std": 11.529052085596112
+    },
+    "size": {
+      "mean": 557.1657434787959,
+      "std": 3563.5061216640433
+    },
+    "weight": {
+      "mean": 1515.4665243248055,
+      "std": 8095.871744508426
+    },
+    "arrival_rank": {
+      "mean": 0.5000000450050149,
+      "std": 0.28867514758565405
+    },
+    "mempool_density": {
+      "mean": 16.751530373029468,
+      "std": 23.762506315617088
+    },
+    "fee_rank": {
+      "mean": 0.5000000450050149,
+      "std": 0.28297249363634347
+    },
+    "fee_per_weight": {
+      "mean": 0.005605983419077608,
+      "std": 0.019188726359081584
+    },
+    "tx_age_seconds": {
+      "mean": 1432.1379074270246,
+      "std": 10184.519509036307
+    },
+    "urgency_score": {
+      "mean": 357528520.3294448,
+      "std": 9744014952.820375
+    },
+    "higher_fee_competitor_count": {
+      "mean": 4581558.379107664,
+      "std": 2720126.9848215813
+    },
+    "fee_gap_to_pool_max": {
+      "mean": 9996.155467753772,
+      "std": 11.529052085596112
+    },
+    "relative_age_percentile": {
+      "mean": 0.5000000450050149,
+      "std": 0.2886750457699011
+    }
+  }
+}

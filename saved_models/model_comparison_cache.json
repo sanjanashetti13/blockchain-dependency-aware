@@ -1,0 +1,42 @@
+[
+  {
+    "model":"Decision Tree",
+    "rmse":0.0058433712,
+    "r2":0.9999880453,
+    "mae":0.0015277479,
+    "spearman":0.9999942369,
+    "train_time_s":0.0815148,
+    "infer_time_s":0.0043768,
+    "infer_time_ms":4.3768000032
+  },
+  {
+    "model":"Random Forest",
+    "rmse":0.0122477574,
+    "r2":0.9999474799,
+    "mae":0.0019281784,
+    "spearman":0.9999968529,
+    "train_time_s":0.5893474,
+    "infer_time_s":0.0884529,
+    "infer_time_ms":88.4529000032
+  },
+  {
+    "model":"XGBoost",
+    "rmse":0.0512304757,
+    "r2":0.9990810988,
+    "mae":0.0074853047,
+    "spearman":0.9999709147,
+    "train_time_s":1.2539993,
+    "infer_time_s":0.0130209,
+    "infer_time_ms":13.0209000054
+  },
+  {
+    "model":"Linear Regression",
+    "rmse":0.308215026,
+    "r2":0.9667401985,
+    "mae":0.2332849972,
+    "spearman":0.9972411931,
+    "train_time_s":0.021115,
+    "infer_time_s":0.004559,
+    "infer_time_ms":4.5589999936
+  }
+]
