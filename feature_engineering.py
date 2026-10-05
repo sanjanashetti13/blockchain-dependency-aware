@@ -185,12 +185,20 @@ def generate_all_features(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def generate_live_features(df: pd.DataFrame) -> pd.DataFrame:
+def generate_live_features(
+    df: pd.DataFrame,
+    reference_time: Optional[Union[datetime, pd.Timestamp]] = None,
+) -> pd.DataFrame:
     """
     Feature pipeline for live mempool batches (no mined_at / historical waittime).
 
     Uses the same derived and ranking features as offline mode, but skips
     target generation because live transactions are not yet confirmed.
+
+    reference_time:
+        Instant used for `tx_age_seconds`. Defaults to UTC now (dashboard behavior).
+        Pass the snapshot capture timestamp when replaying a saved freeze so
+        age features are reproducible.
     """
     _validate_required_columns(df, ["fee_rate", "size", "weight", "found_at"])
 
@@ -215,7 +223,8 @@ def generate_live_features(df: pd.DataFrame) -> pd.DataFrame:
     out = compute_mempool_density(out)
     out = compute_fee_rank(out)
     out = compute_fee_per_weight(out)
-    out = compute_tx_age_seconds(out, reference_time=datetime.now(timezone.utc))
+    age_ref = reference_time if reference_time is not None else datetime.now(timezone.utc)
+    out = compute_tx_age_seconds(out, reference_time=age_ref)
     out = compute_non_fee_pool_features(out)
 
     return out.reset_index(drop=True)

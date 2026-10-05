@@ -80,6 +80,7 @@ from mempool_diagnostics import (
     pools_are_independent,
 )
 from live_background_poller import bind_poller, ensure_background_poller_running, set_streaming
+from live_hub import get_hub
 from live_mempool import RollingMempoolState
 from live_pipeline import (
     _align_scored_to_snapshot,
@@ -243,7 +244,7 @@ def _ensure_initial_mempool_seed() -> None:
     elif st.session_state.live_streaming:
         try:
             _ensure_background_poller()
-            _run_live_ingest(poll_only=True, bootstrap=False)
+            _sync_live_pool_for_display()
         except Exception as exc:
             st.session_state.live_ingest_error = str(exc)
     st.session_state.mempool_seeded = True
@@ -347,11 +348,12 @@ def _using_frozen_snapshot() -> bool:
 
 
 def _ensure_background_poller() -> None:
-    """Start daemon API polling against the session rolling state (non-blocking UI)."""
-    if st.session_state.live_state is None:
-        st.session_state.live_state = RollingMempoolState()
+    """Attach to the process-wide live hub (WebSocket + parallel bootstrap)."""
+    hub = get_hub()
+    hub.start()
+    st.session_state.live_state = hub.state
     bind_poller(
-        state=st.session_state.live_state,
+        state=hub.state,
         streaming=bool(st.session_state.get("live_streaming", True)),
     )
     ensure_background_poller_running(interval=LIVE_BACKGROUND_POLL_SECONDS)
@@ -880,8 +882,9 @@ if hasattr(st, "fragment"):
     _live_mempool_ticker = st.fragment(run_every=timedelta(seconds=LIVE_UI_TICKER_SECONDS))(
         _live_mempool_ticker_body
     )
-    # Filter widgets rerun only this fragment (not the full page).
-    _mempool_table_display = st.fragment(_mempool_table_display_body)
+    _mempool_table_display = st.fragment(run_every=timedelta(seconds=LIVE_TABLE_REFRESH_SECONDS))(
+        _mempool_table_display_body
+    )
 else:
     _live_mempool_ticker = _live_mempool_ticker_body
     _mempool_table_display = _mempool_table_display_body

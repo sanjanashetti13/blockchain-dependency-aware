@@ -1,0 +1,16 @@
+{
+  "snapshot_id": "S06_20260822_050354",
+  "index": 6,
+  "timestamp_utc": "2026-08-22T05:03:54.632532+00:00",
+  "parquet_path": "snapshots\\snapshot_20260822_050354.parquet",
+  "local_pool_count": 1106,
+  "local_pool_bytes": 469866.0,
+  "network_mempool_count": 87058,
+  "network_vsize": 43989017,
+  "network_total_fee": 8852325,
+  "fee_rate_mean": 1.5554972410899153,
+  "fee_rate_median": 0.2494343891402715,
+  "fee_rate_p10": 0.06280193236714976,
+  "fee_rate_p90": 5.227777777777778,
+  "rolling_state_count": 1106
+}

@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+import json
+import shutil
+import subprocess
+import sys
 import time
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from typing import Generator, Iterable, Optional, Set
+from urllib.parse import urlencode, urlparse
 
 import pandas as pd
 import requests
+from requests.adapters import HTTPAdapter
 
 from config import (
     LIVE_BOOTSTRAP_EXTRA_POLLS,
@@ -26,10 +32,221 @@ from config import (
     LIVE_TX_ENRICH_CAP,
     LIVE_TXID_CACHE_SECONDS,
     MEMPOOL_API_BASE,
+    MEMPOOL_API_FALLBACKS,
     MIN_REALISTIC_POOL_SIZE,
 )
 
 LIVE_MEMPOOL_STATS_CACHE_SECONDS = 2
+_HTTP_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json",
+}
+_http_session = requests.Session()
+_http_session.headers.update(_HTTP_HEADERS)
+_adapter = HTTPAdapter(pool_connections=32, pool_maxsize=32, max_retries=0)
+_http_session.mount("https://", _adapter)
+_http_session.mount("http://", _adapter)
+_host_lock = threading.Lock()
+_host_block_until: dict[str, float] = {}
+_host_use_curl: dict[str, bool] = {}
+_preferred_base: Optional[str] = None
+_txid_refresh_lock = threading.Lock()
+_TX_FETCH_POOL = ThreadPoolExecutor(max_workers=8)
+
+
+def _api_bases() -> list[str]:
+    bases: list[str] = []
+    for raw in (MEMPOOL_API_BASE, *MEMPOOL_API_FALLBACKS):
+        base = str(raw).rstrip("/")
+        if base and base not in bases:
+            bases.append(base)
+    preferred = _preferred_base
+    if preferred and preferred in bases:
+        return [preferred, *[b for b in bases if b != preferred]]
+    return bases
+
+
+def _curl_binary() -> Optional[str]:
+    return shutil.which("curl.exe") or shutil.which("curl")
+
+
+def _curl_get_json(url: str, params: Optional[object] = None, timeout: int = 20) -> object:
+    """GET JSON via system curl (Windows Schannel), used when Python OpenSSL is blocked."""
+    curl = _curl_binary()
+    if not curl:
+        raise requests.exceptions.SSLError("curl is not available as an SSL fallback")
+
+    full_url = url
+    if params:
+        qs = urlencode(params, doseq=True)
+        sep = "&" if "?" in url else "?"
+        full_url = f"{url}{sep}{qs}"
+
+    connect = max(2, min(3, int(timeout)))
+    cmd = [
+        curl,
+        "-sS",
+        "--fail",
+        "--compressed",
+        "--max-time",
+        str(int(timeout)),
+        "--connect-timeout",
+        str(connect),
+        "-H",
+        f"Accept: {_HTTP_HEADERS['Accept']}",
+        "-H",
+        f"User-Agent: {_HTTP_HEADERS['User-Agent']}",
+        full_url,
+    ]
+    flags = subprocess.CREATE_NO_WINDOW if hasattr(subprocess, "CREATE_NO_WINDOW") else 0
+    completed = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=timeout + 5,
+        creationflags=flags,
+    )
+    if completed.returncode != 0:
+        err = (completed.stderr or completed.stdout or "").strip()[:400]
+        raise requests.exceptions.RequestException(
+            f"curl failed ({completed.returncode}): {err or full_url}"
+        )
+    return json.loads(completed.stdout)
+
+
+def _requests_get_json(url: str, params: Optional[object] = None, timeout: int = 20) -> object:
+    response = _http_session.get(url, params=params, timeout=(2.5, timeout))
+    response.raise_for_status()
+    return response.json()
+
+
+def _host_from_url(url: str) -> str:
+    return urlparse(url).netloc.lower()
+
+
+def _host_available(url: str) -> bool:
+    host = _host_from_url(url)
+    with _host_lock:
+        return time.time() >= _host_block_until.get(host, 0.0)
+
+
+def _mark_host_down(url: str, seconds: float = 20.0) -> None:
+    host = _host_from_url(url)
+    with _host_lock:
+        _host_block_until[host] = time.time() + seconds
+
+
+def _mark_host_ok(url: str) -> None:
+    host = _host_from_url(url)
+    with _host_lock:
+        _host_block_until.pop(host, None)
+
+
+def _is_rate_limited(exc: BaseException) -> bool:
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        return exc.response.status_code == 429
+    text = str(exc)
+    return "429" in text or "Too Many Requests" in text
+
+
+def _is_not_found(exc: BaseException) -> bool:
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        return exc.response.status_code in (400, 404, 410)
+    text = str(exc).lower()
+    return "404" in text or "http error 404" in text or "the requested url returned error: 404" in text
+
+
+def _is_connect_failure(exc: BaseException) -> bool:
+    if isinstance(exc, (requests.exceptions.ConnectTimeout, requests.exceptions.ConnectionError, subprocess.TimeoutExpired, OSError)):
+        return True
+    text = str(exc).lower()
+    return "timed out" in text or "10060" in text or "connection" in text
+
+
+def _remember_base(url: str) -> None:
+    global _preferred_base
+    for raw in (MEMPOOL_API_BASE, *MEMPOOL_API_FALLBACKS):
+        base = str(raw).rstrip("/")
+        if base and url.startswith(base):
+            with _host_lock:
+                _preferred_base = base
+            return
+
+
+def _http_get_json(url: str, params: Optional[object] = None, timeout: int = 12) -> object:
+    """
+    Fetch JSON from a mempool/Esplora API.
+
+    Tries Python requests first (keep-alive). Falls back to system curl on
+    TLS/Cloudflare failures. Hosts that time out are skipped for a short time
+    so one dead mirror cannot stall ingest. HTTP 404 does not mark a host down.
+    """
+    host = _host_from_url(url)
+    with _host_lock:
+        prefer_curl = _host_use_curl.get(host, False)
+
+    order = ("curl", "requests") if prefer_curl else ("requests", "curl")
+    last_exc: Optional[BaseException] = None
+    for kind in order:
+        try:
+            if kind == "requests":
+                payload = _requests_get_json(url, params=params, timeout=timeout)
+            else:
+                payload = _curl_get_json(url, params=params, timeout=timeout)
+                with _host_lock:
+                    _host_use_curl[host] = True
+            _mark_host_ok(url)
+            _remember_base(url)
+            return payload
+        except requests.exceptions.SSLError as exc:
+            last_exc = exc
+            with _host_lock:
+                _host_use_curl[host] = True
+            continue
+        except (requests.exceptions.ConnectTimeout, requests.exceptions.ConnectionError) as exc:
+            last_exc = exc
+            break
+        except (
+            requests.RequestException,
+            json.JSONDecodeError,
+            subprocess.TimeoutExpired,
+            OSError,
+        ) as exc:
+            last_exc = exc
+            if _is_not_found(exc) or _is_rate_limited(exc):
+                if _is_rate_limited(exc):
+                    _mark_host_down(url, 90.0)
+                raise
+            if _is_connect_failure(exc):
+                break
+            continue
+    if last_exc and _is_connect_failure(last_exc):
+        _mark_host_down(url, 12.0)
+    raise requests.exceptions.RequestException(str(last_exc) if last_exc else url)
+
+
+def _get_json(path: str, params: Optional[object] = None, timeout: int = 12) -> object:
+    errors: list[str] = []
+    for base in _api_bases():
+        url = f"{base}{path}"
+        if not _host_available(url):
+            continue
+        try:
+            return _http_get_json(url, params=params, timeout=timeout)
+        except (
+            requests.RequestException,
+            json.JSONDecodeError,
+            subprocess.TimeoutExpired,
+            OSError,
+        ) as exc:
+            if _is_not_found(exc):
+                raise
+            errors.append(f"{url}: {exc}")
+    joined = " | ".join(errors) if errors else "no reachable mempool API hosts"
+    raise requests.exceptions.RequestException(joined)
 
 
 class RollingMempoolState:
@@ -52,6 +269,7 @@ class RollingMempoolState:
         self.last_ingest_stats: dict = {}
         self.inference_cache: dict[str, dict] = {}
         self.bootstrap_complete: bool = False
+        self._txid_refreshing: bool = False
         self._mempool_stats_cache: Optional[dict] = None
         self._mempool_stats_cache_ts: float = 0.0
 
@@ -161,16 +379,9 @@ class RollingMempoolState:
             return len(self._transactions)
 
 
-def _get_json(path: str, params: Optional[dict] = None, timeout: int = 20) -> object:
-    url = f"{MEMPOOL_API_BASE}{path}"
-    response = requests.get(url, params=params, timeout=timeout)
-    response.raise_for_status()
-    return response.json()
-
-
 def fetch_mempool_stats() -> dict:
     """Fetch aggregate mempool backlog statistics."""
-    stats = _get_json("/mempool")
+    stats = _get_json("/mempool", timeout=8)
     return {
         "count": stats.get("count", 0),
         "vsize": stats.get("vsize", 0),
@@ -179,18 +390,93 @@ def fetch_mempool_stats() -> dict:
     }
 
 
-def _get_mempool_txid_list(state: RollingMempoolState) -> list[str]:
-    """Cached full mempool txid list (refreshed periodically, not every poll)."""
-    now = time.time()
-    if state._txid_cache and (now - state._txid_cache_ts) < LIVE_TXID_CACHE_SECONDS:
-        return state._txid_cache
-
-    payload = _get_json("/mempool/txids")
+def fetch_recent_transaction_rows() -> list[dict]:
+    """Last mempool txs from /mempool/recent — never walks /txids."""
+    payload = _get_json("/mempool/recent", timeout=8)
+    now = datetime.now(timezone.utc)
+    rows: list[dict] = []
     if isinstance(payload, list):
+        for item in payload:
+            if isinstance(item, dict):
+                row = row_from_api_tx(item, now=now)
+                if row:
+                    rows.append(row)
+    return rows
+
+
+def fetch_blockchain_info_unconfirmed() -> list[dict]:
+    """Bulk unconfirmed txs — independent of mempool.space / Blockstream Esplora."""
+    payload = _http_get_json(
+        "https://blockchain.info/unconfirmed-transactions?format=json",
+        timeout=20,
+    )
+    txs = payload.get("txs") if isinstance(payload, dict) else None
+    if not isinstance(txs, list):
+        return []
+    now = datetime.now(timezone.utc)
+    rows: list[dict] = []
+    for item in txs:
+        if not isinstance(item, dict):
+            continue
+        txid = item.get("hash")
+        if not txid:
+            continue
+        fee = float(item.get("fee") or 0)
+        size = float(item.get("size") or 0) or 1.0
+        weight = item.get("weight") or int(size * 4)
+        stamp = now
+        raw_ts = item.get("time")
+        if raw_ts:
+            try:
+                stamp = datetime.fromtimestamp(int(raw_ts), tz=timezone.utc)
+            except (TypeError, ValueError, OSError):
+                pass
+        rows.append(
+            {
+                "txid": str(txid),
+                "fee": fee,
+                "fee_rate": fee / size,
+                "size": size,
+                "vsize": size,
+                "weight": weight,
+                "value": 0,
+                "found_at": stamp,
+            }
+        )
+    return rows
+
+
+def _refresh_txid_cache(state: RollingMempoolState) -> None:
+    try:
+        payload = _get_json("/mempool/txids", timeout=12)
+        if isinstance(payload, list) and payload:
+            with state._lock:
+                state._txid_cache = [str(t) for t in payload]
+                state._txid_cache_ts = time.time()
+    except requests.RequestException:
+        return
+    finally:
+        state._txid_refreshing = False
+
+
+def _get_mempool_txid_list(state: RollingMempoolState) -> list[str]:
+    """Return cached mempool txids; refresh in the background so ingest never blocks."""
+    now = time.time()
+    cache = state._txid_cache
+    if cache:
+        stale = (now - state._txid_cache_ts) >= LIVE_TXID_CACHE_SECONDS
+        if stale:
+            with _txid_refresh_lock:
+                if not state._txid_refreshing:
+                    state._txid_refreshing = True
+                    threading.Thread(target=_refresh_txid_cache, args=(state,), daemon=True).start()
+        return cache
+
+    payload = _get_json("/mempool/txids", timeout=12)
+    if isinstance(payload, list) and payload:
         state._txid_cache = [str(t) for t in payload]
-    else:
-        state._txid_cache = []
-    state._txid_cache_ts = now
+        state._txid_cache_ts = now
+        state.txid_cursor = 0
     return state._txid_cache
 
 
@@ -201,13 +487,9 @@ def _fetch_transaction_times(txids: Iterable[str]) -> dict[str, datetime]:
         return {}
 
     params = [("txId[]", txid) for txid in txid_list]
-    response = requests.get(
-        f"{MEMPOOL_API_BASE}/v1/transaction-times",
-        params=params,
-        timeout=20,
-    )
-    response.raise_for_status()
-    timestamps = response.json()
+    timestamps = _get_json("/v1/transaction-times", params=params, timeout=20)
+    if not isinstance(timestamps, list):
+        return {}
 
     found_at_map: dict[str, datetime] = {}
     for txid, ts in zip(txid_list, timestamps):
@@ -218,7 +500,7 @@ def _fetch_transaction_times(txids: Iterable[str]) -> dict[str, datetime]:
 
 def _enrich_transaction(txid: str, summary: dict) -> dict:
     """Fetch full transaction details when weight/size are missing."""
-    details = _get_json(f"/tx/{txid}")
+    details = _get_json(f"/tx/{txid}", timeout=6)
     fee = details.get("fee", summary.get("fee", 0))
     vsize = summary.get("vsize") or details.get("vsize") or details.get("size", 0)
     weight = details.get("weight") or (vsize * 4 if vsize else 0)
@@ -234,6 +516,22 @@ def _enrich_transaction(txid: str, summary: dict) -> dict:
         "weight": weight,
         "value": summary.get("value", 0),
     }
+
+
+def row_from_api_tx(item: dict, *, now: Optional[datetime] = None) -> Optional[dict]:
+    """Normalize a mempool.space REST/WebSocket transaction object into a pool row."""
+    row = _row_from_recent_item(item, enrich=False)
+    if not row:
+        return None
+    stamp = now or datetime.now(timezone.utc)
+    raw_ts = item.get("firstSeen") or item.get("firstSeenTime") or item.get("time")
+    if raw_ts:
+        try:
+            stamp = datetime.fromtimestamp(int(raw_ts), tz=timezone.utc)
+        except (TypeError, ValueError, OSError):
+            pass
+    row["found_at"] = stamp
+    return row
 
 
 def _row_from_recent_item(item: dict, enrich: bool) -> Optional[dict]:
@@ -273,13 +571,11 @@ def _fetch_transactions_parallel(txids: list[str], *, max_workers: int) -> list[
         except requests.RequestException:
             return None
 
-    workers = max(1, min(max_workers, len(txids)))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(_one, txid) for txid in txids]
-        for fut in as_completed(futures):
-            row = fut.result()
-            if row:
-                rows.append(row)
+    futures = [_TX_FETCH_POOL.submit(_one, txid) for txid in txids]
+    for fut in as_completed(futures):
+        row = fut.result()
+        if row:
+            rows.append(row)
     return rows
 
 

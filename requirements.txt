@@ -10,3 +10,6 @@ kaleido>=0.2.1
 shap>=0.43.0
 pyarrow>=14.0.0
 requests>=2.31.0
+websocket-client>=1.8.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0

@@ -34,3 +34,7 @@ datasets/bitcoin_data.parquet
 
 # Logs
 *.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
