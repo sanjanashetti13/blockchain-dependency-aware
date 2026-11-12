@@ -1,214 +1,174 @@
-# Pre-Consensus Block Optimization for Blockchain Systems using AI/ML
+# BLOCKChaiN
 
-Research prototype that simulates **Bitcoin-style block construction** from a live mempool. It compares classical miner heuristics against **gradient-boosted ML** (latency regression + learning-to-rank) and an **optimizer** that refines miner blocks using AI scores.
+Research prototype for Bitcoin candidate-block construction. The main comparison is two strategies:
 
-Built for mempool intelligence research at **KLE Technological University**.
+- **Miner Block** — greedy fill by transaction fee rate, without dependency or conflict rules.
+- **AI Block** — the existing legacy XGBoost ranker, a hand-weighted hybrid score, and dependency-aware package selection.
+
+Ancestor fee-rate, hybrid repair, and the pathwidth exact solver remain available under **Research builders**. They are not the primary product. Experimental selectors added during the research runs are not the dashboard AI Block.
 
 **Team:** [Pavan Nagesh](https://github.com/PavanNagesh) · [Sanjana Shetti](https://github.com/sanjanashetti13)
 
----
+KLE Technological University.
 
-## Highlights
+## Problem
 
-- **Live mempool feed** from [mempool.space](https://mempool.space) REST API
-- **Three block-building strategies** side by side:
-  - **Miner** — greedy fill by highest `fee_rate`
-  - **AI** — greedy fill by hybrid `final_score` (ML ranker + fee economics + optional latency bonus)
-  - **Optimized** — start from the miner block, swap low-priority txs, refill from the pool using AI scores
-- **XGBoost models** — `XGBRegressor` (wait-time prediction) and `XGBRanker` (transaction ranking)
-- **Streamlit dashboard** — live operations console, block comparison, diagnostics, and model analysis
-- **Sequential block simulator** — multi-block chain experiments on a rolling mempool
-- **Project presentation** — slide deck in [`ppt/AI-Driven-Block-Creation.pptx`](ppt/AI-Driven-Block-Creation.pptx)
+A miner wants a valid candidate block with high transaction-fee revenue. Transactions can depend on unconfirmed parents and can conflict when they spend the same output. Selecting by fee rate alone can violate those rules. An exact maximum-fee block, as studied by Meybodi, Goharshady, Hooshmandasl, and Shakiba (Journal of Combinatorial Optimization, 2025, DOI 10.1007/s10878-024-01249-0), is a dependency-conflict knapsack. This repository does not claim to beat that paper.
 
----
+The active AI model was trained to rank shorter confirmation delay, not to maximize block fees. On the saved synthetic grid it collects about 8% less valid fee than ancestor fee-rate. On two parsed Sipa snapshots the valid-fee gap is larger (57.4% and 64.7%). Those figures are separate experiments. See `docs/FINAL_PROJECT_STATUS.md`.
 
-## How it works
+## Architecture
 
-```mermaid
-flowchart LR
-    A[mempool.space API] --> B[Live ingestion]
-    B --> C[Feature engineering]
-    C --> D[XGBRegressor + XGBRanker]
-    D --> E[Hybrid scoring]
-    E --> F[Block builders]
-    F --> G[Miner / AI / Optimized blocks]
-    G --> H[Metrics & dashboard]
+```text
+Snapshot (historical SQLite, synthetic generator, or live mempool)
+  -> dependency graph
+  -> legacy XGBoost ranker + hybrid final_score
+  -> Miner fill, or dependency-aware AI selection
+  -> prototype validation (not Bitcoin consensus)
+  -> React dashboard
 ```
 
-1. Pending transactions are ingested from the public mempool API.
-2. Twelve engineered features (fee rate, weight, mempool density, urgency, etc.) are computed per transaction.
-3. Pre-trained models score each transaction; a hybrid economic score drives AI block selection.
-4. Blocks are packed under a configurable byte limit (default 1 MB) and compared on utility, fill rate, and overlap.
-
----
+The API is FastAPI in `api_server.py`. The dashboard is React and Vite in `frontend/`. An older Streamlit entry point, `app.py`, is still in the tree. Use the API and React app for the demonstration.
 
 ## Tech stack
 
-| Layer | Tools |
-|-------|-------|
-| UI | Streamlit, Plotly |
-| ML | XGBoost, scikit-learn, SHAP |
-| Data | pandas, NumPy, PyArrow |
-| API | requests → mempool.space |
-
----
+Python 3.11, FastAPI, Uvicorn, pandas, XGBoost, scikit-learn, SQLite. Frontend: React 18, TypeScript, Vite 6, Tailwind.
 
 ## Prerequisites
 
-- **Python 3.10+** (3.11 recommended)
-- Internet access (live mempool polling)
-- ~2 GB free RAM for the dashboard with ML scoring enabled
+- Python 3.11
+- Node.js 20 or newer for the dashboard
+- The legacy model files in `saved_models/`: `ranker.pkl`, `regressor.pkl`, `hybrid_calibrator.pkl`
+- For the historical dataset view: `data/bitcoin_mempool_2021/mempool.sqlite`
 
-Pre-trained model artifacts are included under `saved_models/` so you can run the app without retraining.
+The training parquet named in `saved_models/model_metadata.json` is not required to run the dashboard. It is not bundled.
 
----
+## Install
 
-## Training dataset
+From the repository root, in PowerShell:
 
-The bundled XGBoost models (`regressor.pkl`, `ranker.pkl`, `hybrid_calibrator.pkl`) were trained offline on **`bitcoin_data.parquet`** — historical Bitcoin transactions derived from the Kaggle corpus below.
-
-| Detail | Value |
-|--------|-------|
-| **Dataset file** | `bitcoin_data.parquet` |
-| **Source** | [Crypto ETH BTC Data (Kaggle)](https://www.kaggle.com/datasets/byh850515/crypto-eth-btc-data) |
-| **Records (after feature engineering)** | 11,109,873 transactions |
-| **Raw columns used** | `fee`, `size`, `weight`, `found_time`, `mined_time` |
-| **Processed columns** | `found_at`, `mined_at`, `fee_rate`, `size`, `weight` |
-| **Regression target** | `log(1 + waittime)` where `waittime = mined_at − found_at` |
-| **Train / test split** | 80 / 20 (`random_state=42`) |
-| **Ranker grouping** | 300 s time windows (11,910 groups) |
-| **Training date** | 2026-05-29 (see `saved_models/model_metadata.json`) |
-
-At runtime the dashboard uses **live** data from [mempool.space](https://mempool.space); the historical parquet is only used for offline training and optional evaluation on the Model Analysis page.
-
-> **Note:** `bitcoin_data.parquet` is not included in this repository due to size. Download the [Kaggle dataset](https://www.kaggle.com/datasets/byh850515/crypto-eth-btc-data), preprocess it to parquet, and place it at `datasets/bitcoin_data.parquet` to retrain or run offline evaluation.
-
----
-
-## Presentation
-
-A full project walkthrough is available as a **19-slide** PowerPoint deck:
-
-📎 [`ppt/AI-Driven-Block-Creation.pptx`](ppt/AI-Driven-Block-Creation.pptx)
-
-| Section | Topics covered |
-|---------|----------------|
-| **Fundamentals** | Blockchain, mempool, miner, and block basics |
-| **Problem** | Fee-rate limitations and need for ML-based prioritization |
-| **Data & features** | Kaggle `bitcoin_data.parquet`, 12 engineered features |
-| **Models** | XGBRegressor (latency) and XGBRanker (learning-to-rank) |
-| **Approach** | Miner, AI, and Hybrid Optimized block construction |
-| **Architecture** | Live mempool → features → ML → hybrid scoring → dashboard |
-| **Results** | Block comparison and up to **16% utility** / **5% efficiency** gains vs. fee-rate baseline |
-
----
-
-## Installation
-
-```bash
-# Clone (after you create the GitHub repo)
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
-cd YOUR_REPO
-
-# Create and activate a virtual environment
+```powershell
 python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# macOS / Linux
-source .venv/bin/activate
-
-# Install dependencies
+.\.venv\Scripts\activate
 pip install -r requirements.txt
+cd frontend
+npm install
+cd ..
 ```
 
----
+## Environment variables
 
-## Run the dashboard
+Unset variables use the defaults below. Do not put secrets in these names. None of them is a credential.
 
-```bash
-streamlit run app.py
+| Variable | Default | Effect |
+|---|---|---|
+| `BLOCKCHAIN_AI_MODEL_VERSION` | `legacy` | `v2` loads `saved_models/v2/`. v2 is not marked live-ready. |
+| `BLOCKCHAIN_AI_DISABLE_INGEST` | unset | `1` skips live mempool.space calls. Tests set this. |
+| `BLOCKCHAIN_AI_DATASET_CACHE` | `data/bitcoin_mempool_2021` | Historical SQLite directory. |
+| `BLOCKCHAIN_AI_RESULT_CACHE` | project result cache | Saved block results. |
+| `BLOCKCHAIN_AI_EXPERIMENT_DIR` | experiment output dir | Tests set this to empty. |
+| `BLOCKCHAIN_AI_OUTCOME_LOG` | unset | Appends an outcome log only when set. |
+| `BLOCKCHAIN_AI_SUMMARY_NAME` | `summary.json` | Summary filename for one research export. |
+
+## Start the demo
+
+Terminal 1, repository root:
+
+```powershell
+$env:BLOCKCHAIN_AI_DISABLE_INGEST = "1"
+python api_server.py
 ```
 
-Open the URL shown in the terminal (usually `http://localhost:8501`).
+The API listens on `http://127.0.0.1:8000`. Health check: `GET /api/health`.
 
-### Pages
+Terminal 2:
 
-| Page | Description |
-|------|-------------|
-| **Main console** (`app.py`) | Live mempool, block building, strategy comparison, optimizer controls |
-| **Model Analysis** (`pages/06_Model_Analysis.py`) | Feature importance, framework comparison, publication figure export |
-
-The app loads models from `saved_models/`:
-
-- `regressor.pkl` — latency / wait-time regression
-- `ranker.pkl` — learning-to-rank scorer
-- `hybrid_calibrator.pkl` — optional hybrid score calibration
-- `model_metadata.json` — training stats and feature reference
-
----
-
-## Retrain models (optional)
-
-To retrain on the same corpus, place **`bitcoin_data.parquet`** at `datasets/bitcoin_data.parquet` (or update `DEFAULT_MEMPOOL_DATASET` in `config.py`), then:
-
-```bash
-python training_pipeline.py
+```powershell
+cd frontend
+npm run dev
 ```
 
-This writes updated `.pkl` files and `model_metadata.json` into `saved_models/`.
+Open `http://127.0.0.1:5173`. Vite proxies `/api` to port 8000.
 
-> **Note:** The full `bitcoin_data.parquet` training file is not bundled in this repo. The smaller `datasets/seed_mempool_1m.parquet` (~40 MB) is only an optional seed cache for offline mempool simulation — it is **not** the dataset used to train the saved models.
+Leave ingest enabled only when a live mempool.space feed is intended. The historical dataset does not need it.
 
----
+## What to click
 
-## Project structure
+The current Overview page loads a dataset and runs two builders. It does not show the older simulation view or a Research builders panel.
 
-```
-blockchain_ai/
-├── app.py                    # Main Streamlit dashboard
-├── pages/
-│   └── 06_Model_Analysis.py  # Model evaluation & paper figures
-├── config.py                 # Constants, weights, API settings
-├── live_mempool.py           # mempool.space ingestion
-├── live_pipeline.py          # Live ML scoring pipeline
-├── feature_engineering.py    # 12 model features
-├── block_builder.py          # Miner / AI block construction
-├── optimizer.py              # Optimized block refinement
-├── scoring.py                # Hybrid final_score logic
-├── models.py                 # Train / save / load XGBoost models
-├── training_pipeline.py      # Offline training entry point
-├── blockchain_simulator.py   # Sequential multi-block engine
-├── saved_models/             # Pre-trained artifacts
-├── datasets/                 # Optional seed / training data
-├── paper_figures/            # Exported SVG figures
-└── ppt/
-    └── AI-Driven-Block-Creation.pptx  # Project presentation
+1. Open `http://localhost:5173/`. If that host fails, do not assume `127.0.0.1:5173` is the same binding.
+2. Wait until the loaded transaction count matches the imported count. **Run candidate builders** stays disabled until the dataset is loaded.
+3. Press **Run candidate builders**. That request builds Miner Block and AI Block on the loaded snapshot. It does not build Ancestor Fee-Rate.
+4. Read the status chip. A passing prototype check can show a valid candidate fee. `Invalid selection` or `Candidate invalid` keeps the valid candidate fee at `N/A — candidate invalid`. An attempted raw fee on that card is labeled unvalidated and is not revenue.
+5. Open **Comparison**. The page says the paper's 11.34% figure is not a BLOCKChaiN result. The capacity row says the 1,000,000 vB limit is not Bitcoin's consensus weight limit.
+6. Open **AI Block**. The note says the ranker target is confirmation delay and that a higher valid fee than ancestor fee-rate has not been demonstrated.
+
+A full historical run is slow. A small synthetic chain is an API check, not a dashboard button. From a second shell, with the API already running:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/freeze/clear -Method POST
+$body = @{ n = 8; seed = 44; structure = "deep_chain"; capacity_vb = 2500 } | ConvertTo-Json
+Invoke-RestMethod http://127.0.0.1:8000/api/snapshots/synthetic -Method POST -ContentType "application/json" -Body $body
 ```
 
----
+Then `POST /api/blocks/miner`, `POST /api/blocks/ai`, and `POST /api/blocks/dependency-fee` with `{ "block_size_bytes": 2500 }`. Say that those rows are synthetic. Equal fees on that one chain are not a ranking of the methods. On the full historical pool the exact solver stays unsupported and does not invent a fee.
 
-## Configuration
+If the page shows an error, confirm the API is on port 8000 and that `GET http://127.0.0.1:8000/api/health` returns. If models are missing, the health or model route reports that. Do not start a second API on the same port.
 
-Key settings live in `config.py`:
+## Capacity and validation
 
-- `BLOCK_SIZE_LIMIT` — default 1,000,000 bytes
-- `HYBRID_*_WEIGHT` — economic scoring weights for AI selection
-- `MEMPOOL_API_BASE` — mempool.space API root
-- `MODEL_FEATURES` — canonical 12-feature list used at train and inference time
+`config.BLOCK_SIZE_LIMIT` is `1000000` virtual bytes. That matches the 1,000,000 vB figure used in the experiments. It is not a separate claim about Bitcoin's 4,000,000 weight-unit consensus limit. Prototype validation checks duplicates, stored parents, order, conflicts, capacity, and fee reliability for the frozen snapshot. It does not check scripts, signatures, or consensus.
 
----
+## Tests
 
-## Research context
+```powershell
+$env:BLOCKCHAIN_AI_DISABLE_INGEST = "1"
+python -m pytest -q -p no:cacheprovider
+```
 
-This codebase supports work on **AI-assisted pre-consensus block construction** using gradient-boosted learning-to-rank and latency regression. See [`ppt/AI-Driven-Block-Creation.pptx`](ppt/AI-Driven-Block-Creation.pptx) for the project overview.
+Frontend, from `frontend/`:
 
-**Disclaimer:** This is a research prototype. It does not implement proof-of-work, P2P propagation, or full Bitcoin Core policy. It focuses on candidate block construction and optimization before network consensus.
+```powershell
+npx tsc --noEmit -p tsconfig.json
+node --experimental-strip-types --test src/freezeView.test.ts src/researchView.test.ts src/cycleView.test.ts
+```
 
----
+## Main research comparison
 
-## Acknowledgments
+Do not rerun the large grids for a presentation. Read:
 
-KLE Technological University — Department of Computer Science and Engineering.
+- `docs/AI_BLOCK_CURRENT_IMPLEMENTATION_AUDIT.md`
+- `experiment_outputs/ancestor_ai_revenue_gap_diagnostic/REPORT.md`
+- `experiment_outputs/adaptive_ai_evaluation/REPORT.md`
+- `experiment_outputs/fee_improving_local_search/REPORT.md`
+- `docs/EXPERIMENT_RESULTS_AND_LIMITATIONS.md`
 
+The current status, including the 2026-10-25 residual-gap NO-GO, is in `docs/FINAL_PROJECT_STATUS.md`. The 2026-10-21 measurements in that file stay labeled by date. The current AI Block fills the experimental capacity and earns less valid fee than ancestor fee-rate on the synthetic matrix (median about 8% less) and on the two Sipa snapshots that were parsed (1,782,087 versus 4,185,585 satoshis, and 269,424 versus 763,685). That is a different objective, not a comparison with the 2025 paper's mined-block fees.
+
+Reproduce the two-snapshot comparison and the fee-rate mechanism pass from the repository root. The `.xz` files must already be in `data/sipa_mempool/` or the first script downloads them.
+
+```powershell
+$env:BLOCKCHAIN_AI_DISABLE_INGEST = "1"
+python -u scripts/real_mempool_pilot.py
+python -u scripts/delay_vs_fee_mechanism.py
+```
+
+Checksums and the reading rules are in `docs/REAL_MEMPOOL_DATA_AUDIT.md` and `docs/FINAL_EXPERIMENT_PROTOCOL.md`.
+
+## Layout
+
+- `api_server.py` — HTTP API
+- `frontend/` — React dashboard
+- `block_builder.py`, `dependency_selector.py`, `scoring.py`, `models.py` — construction and the legacy model
+- `saved_models/` — legacy ranker, regressor, and calibrator
+- `data/bitcoin_mempool_2021/` — historical SQLite, when present
+- `experiment_outputs/` — saved experiment rows. Do not delete them.
+- `docs/` — audits, the experiment protocol, and `docs/FINAL_PROJECT_STATUS.md`
+
+## Limitations
+
+- The legacy ranker's training label is shorter confirmation delay. Offline training age can see confirmation time. Live scoring does not.
+- Miner Block can fail the prototype check when parents or conflicts matter. That fee is not valid revenue.
+- Fee-improving local search is the research baseline after ancestor fee-rate. It is not the dashboard AI Block. Pair removal stays off. On the small exact study it matches most validated optima and the pre-registered decision is NO-GO for another neighborhood (`experiment_outputs/residual_gap_study/REPORT.md`). It did not clear the 0.1% median bar on the 20,000-transaction pilot.
+- The pathwidth solver is a restricted implementation of the paper's pathwidth case. It is not run as an optimum on the full historical pool.
+- `app.py` is the older Streamlit console. The presentation path is the API plus the React dashboard.
