@@ -139,11 +139,23 @@ function countOrZero(value: number | null | undefined): string {
   return formatCount(value);
 }
 
+function ChainMark() {
+  return (
+    <svg className="chain-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="4" y="18" width="22" height="28" rx="4" fill="#121826" stroke="#f0c14b" strokeWidth="2" />
+      <rect x="38" y="18" width="22" height="28" rx="4" fill="#121826" stroke="#3dbeff" strokeWidth="2" />
+      <path d="M26 32h12" stroke="#f6d98a" strokeWidth="2" />
+      <circle cx="15" cy="32" r="3" fill="#f0c14b" />
+      <circle cx="49" cy="32" r="3" fill="#3dbeff" />
+    </svg>
+  );
+}
+
 function Metric({ label, value, emphasize = false }: { label: string; value: string; emphasize?: boolean }) {
   return (
-    <div>
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className={`figure mt-0.5 ${emphasize ? "text-base font-semibold text-slate-950" : "text-sm font-medium text-slate-900"}`}>
+    <div className="chain-metric">
+      <dt>{label}</dt>
+      <dd className={`figure ${emphasize ? "is-strong" : ""}`}>
         {value}
       </dd>
     </div>
@@ -152,9 +164,9 @@ function Metric({ label, value, emphasize = false }: { label: string; value: str
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="mt-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
-      <summary className="cursor-pointer text-sm font-medium text-slate-800">{title}</summary>
-      <dl className="mt-2 grid gap-2 text-xs sm:grid-cols-2">{children}</dl>
+    <details className="chain-fold">
+      <summary>{title}</summary>
+      <dl className="chain-metrics two">{children}</dl>
     </details>
   );
 }
@@ -194,20 +206,20 @@ function BlockCard({
   highlightBest: boolean;
 }) {
   return (
-    <section className={`flex h-full flex-col rounded-xl border bg-white p-4 shadow-sm ${highlightBest ? "border-emerald-500 ring-1 ring-emerald-200" : "border-slate-200"}`}>
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="text-base font-semibold text-slate-950">{title}</h2>
-        {highlightBest ? <span className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">Highest fee</span> : null}
+    <section className={`chain-card chain-card-${variant}${highlightBest ? " is-best" : ""}`}>
+      <div className="chain-card-head">
+        <h2>{title}</h2>
+        {highlightBest ? <span className="chain-badge">Highest fee</span> : null}
       </div>
-      <p className="mt-1 text-xs leading-5 text-slate-600">{detail}</p>
+      <p className="chain-card-detail">{detail}</p>
       {!block ? (
-        <p className="mt-4 text-sm text-slate-500">Not built yet.</p>
+        <p className="chain-note">Not built yet.</p>
       ) : (
         <CardBody block={block} variant={variant} meta={meta} baseline={baseline} emphasizeFee={highlightBest} />
       )}
-      <p className="mt-auto pt-3 text-[11px] text-slate-500">Prototype validation is not Bitcoin consensus validation.</p>
-      {block?.error ? <p className="mt-2 text-sm text-red-800">{block.error}</p> : null}
-      {block?.validation_errors?.length ? <p className="mt-2 text-sm text-red-800">{block.validation_errors.join(" ")}</p> : null}
+      <p className="chain-footnote">Prototype validation is not Bitcoin consensus validation.</p>
+      {block?.error ? <p className="chain-alert">{block.error}</p> : null}
+      {block?.validation_errors?.length ? <p className="chain-alert">{block.validation_errors.join(" ")}</p> : null}
     </section>
   );
 }
@@ -257,7 +269,7 @@ function CardBody({
 
   return (
     <>
-      <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+      <dl className="chain-metrics two">
         <Metric
           label="Prototype validation"
           value={(block.prototype_validation?.label || String(stats?.validation_status || block.validation?.status || "N/A")).toUpperCase()}
@@ -275,6 +287,11 @@ function CardBody({
           <Metric label="Fee vs Strict" value={`${formatSigned(feeDelta.absolute, " sats")} (${formatPct(feeDelta.percent, true)})`} />
         ) : null}
       </dl>
+      {utilizationOf(block) != null ? (
+        <div className="chain-util" aria-hidden="true">
+          <span style={{ width: `${Math.max(0, Math.min(100, utilizationOf(block) ?? 0))}%` }} />
+        </div>
+      ) : null}
 
       <Section title="Fee Efficiency">
         <Metric label="Median individual fee rate" value={formatRate(stats?.individual_fee_rate_median_sat_per_vb)} />
@@ -336,7 +353,7 @@ function CardBody({
           <Metric label="Rejected moves" value={countOrZero(rejectedMoves)} />
           <Metric label="Search runtime" value={formatSeconds(search?.search_seconds)} />
           <Metric label="Search stop reason" value={search?.stop_reason || "N/A"} />
-          {search?.fee_source_note ? <p className="sm:col-span-2 text-slate-500">{search.fee_source_note}</p> : null}
+          {search?.fee_source_note ? <p className="chain-note">{search.fee_source_note}</p> : null}
         </Section>
       ) : null}
     </>
@@ -372,9 +389,10 @@ function ComparisonSummary({
   const aiPct = strictFee != null && aiFee != null && strictFee !== 0 ? (100 * (aiFee - strictFee)) / strictFee : null;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="text-sm font-semibold text-slate-950">Comparison summary</h2>
-      <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+    <section className="chain-panel">
+      <p className="chain-kicker">Frozen snapshot</p>
+      <h2 className="chain-title">Comparison summary</h2>
+      <dl className="chain-metrics summary">
         <Metric label="Active dataset" value="Live Bitcoin Mempool" />
         <Metric label="Snapshot timestamp" value={meta?.captured_at || "N/A"} />
         <Metric label="Snapshot transactions" value={formatCount(meta?.original_transactions)} />
@@ -389,16 +407,16 @@ function ComparisonSummary({
         <Metric label="Improved AI vs Strict" value={`${formatSigned(aiDelta, " sats")} (${formatPct(aiPct, true)})`} />
       </dl>
       {!best || available.filter((row) => row.fee === best.fee).length > 1 ? (
-        <p className="mt-2 text-xs text-slate-500">No single winner is declared when fees tie or validated fees are unavailable.</p>
+        <p className="chain-note">No single winner is declared when fees tie or validated fees are unavailable.</p>
       ) : null}
     </section>
   );
 }
 
 const BUILDER_COLORS = {
-  strict: "#334155",
-  knapsack: "#0369a1",
-  ai: "#047857",
+  strict: "#8ea2c0",
+  knapsack: "#3dbeff",
+  ai: "#f0c14b",
 } as const;
 
 type ChartBar = {
@@ -437,11 +455,11 @@ function GroupedBarChart({
   const max = values.length ? Math.max(...values, 0) : 0;
   const span = max > 0 ? max : 1;
   return (
-    <figure className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <figcaption className="text-sm font-semibold text-slate-950">{title}</figcaption>
-      <p className="mt-0.5 text-[11px] text-slate-500">{unit}</p>
+    <figure className="chain-chart">
+      <figcaption>{title}</figcaption>
+      <p className="mt-0.5">{unit}</p>
       <svg viewBox={`0 0 ${width} ${height}`} className="mt-2 w-full" role="img" aria-label={title}>
-        <line x1="48" y1={plotBottom} x2="400" y2={plotBottom} stroke="#cbd5e1" strokeWidth="1" />
+        <line x1="48" y1={plotBottom} x2="400" y2={plotBottom} stroke="#2a3648" strokeWidth="1" />
         {bars.map((bar, index) => {
           const x = 70 + index * 110;
           const value = bar.value;
@@ -450,18 +468,18 @@ function GroupedBarChart({
           const y = plotBottom - h;
           return (
             <g key={bar.key}>
-              <rect x={x} y={y} width="56" height={Math.max(h, available ? 1 : 0)} fill={available ? bar.color : "#e2e8f0"} />
-              <text x={x + 28} y={y - 6} textAnchor="middle" fill="#0f172a" fontSize="10" className="figure">
+              <rect x={x} y={y} width="56" height={Math.max(h, available ? 1 : 0)} rx="4" fill={available ? bar.color : "#1e293b"} />
+              <text x={x + 28} y={y - 6} textAnchor="middle" fill="#e7eef8" fontSize="10" className="figure">
                 {available ? formatChartValue(value, format) : "N/A"}
               </text>
-              <text x={x + 28} y={plotBottom + 18} textAnchor="middle" fill="#64748b" fontSize="11">
+              <text x={x + 28} y={plotBottom + 18} textAnchor="middle" fill="#8b9bb3" fontSize="11">
                 {bar.label}
               </text>
             </g>
           );
         })}
       </svg>
-      {note ? <p className="mt-1 text-[11px] text-slate-500">{note}</p> : null}
+      {note ? <p className="mt-1">{note}</p> : null}
     </figure>
   );
 }
@@ -482,18 +500,18 @@ function SignedBarChart({
   const mid = 110;
   const maxAbs = Math.max(1, ...bars.map((bar) => (bar.value == null ? 0 : Math.abs(bar.value))));
   return (
-    <figure className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <figcaption className="text-sm font-semibold text-slate-950">{title}</figcaption>
-      <p className="mt-0.5 text-[11px] text-slate-500">{unit}</p>
+    <figure className="chain-chart">
+      <figcaption>{title}</figcaption>
+      <p className="mt-0.5">{unit}</p>
       <svg viewBox={`0 0 ${width} ${height}`} className="mt-2 w-full" role="img" aria-label={title}>
-        <line x1="48" y1={mid} x2="400" y2={mid} stroke="#94a3b8" strokeWidth="1" />
+        <line x1="48" y1={mid} x2="400" y2={mid} stroke="#3d4d66" strokeWidth="1" />
         {bars.map((bar, index) => {
           const x = 110 + index * 130;
           if (bar.value == null) {
             return (
               <g key={bar.key}>
-                <text x={x + 28} y={mid - 8} textAnchor="middle" fill="#94a3b8" fontSize="10">N/A</text>
-                <text x={x + 28} y={mid + 28} textAnchor="middle" fill="#64748b" fontSize="11">{bar.label}</text>
+                <text x={x + 28} y={mid - 8} textAnchor="middle" fill="#8b9bb3" fontSize="10">N/A</text>
+                <text x={x + 28} y={mid + 28} textAnchor="middle" fill="#8b9bb3" fontSize="11">{bar.label}</text>
               </g>
             );
           }
@@ -501,16 +519,16 @@ function SignedBarChart({
           const y = bar.value >= 0 ? mid - h : mid;
           return (
             <g key={bar.key}>
-              <rect x={x} y={y} width="56" height={Math.max(h, 1)} fill={bar.color} />
-              <text x={x + 28} y={bar.value >= 0 ? y - 6 : y + h + 12} textAnchor="middle" fill="#0f172a" fontSize="10" className="figure">
+              <rect x={x} y={y} width="56" height={Math.max(h, 1)} rx="4" fill={bar.color} />
+              <text x={x + 28} y={bar.value >= 0 ? y - 6 : y + h + 12} textAnchor="middle" fill="#e7eef8" fontSize="10" className="figure">
                 {formatChartValue(bar.value, "signed")}
               </text>
-              <text x={x + 28} y={mid + 40} textAnchor="middle" fill="#64748b" fontSize="11">{bar.label}</text>
+              <text x={x + 28} y={mid + 40} textAnchor="middle" fill="#8b9bb3" fontSize="11">{bar.label}</text>
             </g>
           );
         })}
       </svg>
-      {note ? <p className="mt-1 text-[11px] text-slate-500">{note}</p> : null}
+      {note ? <p className="mt-1">{note}</p> : null}
     </figure>
   );
 }
@@ -528,13 +546,13 @@ function CompositionChart({
   const total = known.reduce((sum, part) => sum + part.value, 0);
   let cursor = 48;
   return (
-    <figure className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:col-span-2">
-      <figcaption className="text-sm font-semibold text-slate-950">{title}</figcaption>
-      <p className="mt-0.5 text-[11px] text-slate-500">Transaction-set partition on the same freeze (counts)</p>
+    <figure className="chain-chart wide">
+      <figcaption>{title}</figcaption>
+      <p className="mt-0.5">Transaction-set partition on the same freeze (counts)</p>
       <svg viewBox="0 0 640 120" className="mt-3 w-full" role="img" aria-label={title}>
-        <rect x="48" y="28" width="544" height="28" fill="#f1f5f9" rx="4" />
+        <rect x="48" y="28" width="544" height="28" fill="#1e293b" rx="6" />
         {total <= 0
-          ? <text x="320" y="48" textAnchor="middle" fill="#94a3b8" fontSize="12">Unavailable</text>
+          ? <text x="320" y="48" textAnchor="middle" fill="#8b9bb3" fontSize="12">Unavailable</text>
           : known.map((part) => {
               const width = Math.max(2, (part.value / total) * 544);
               const x = cursor;
@@ -546,15 +564,15 @@ function CompositionChart({
               );
             })}
       </svg>
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">
+      <ul className="chain-legend">
         {parts.map((part) => (
-          <li key={part.label} className="flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: part.color }} />
+          <li key={part.label}>
+            <span className="chain-swatch" style={{ background: part.color }} />
             <span>{part.label}: {part.value == null ? "N/A" : formatCount(part.value)}</span>
           </li>
         ))}
       </ul>
-      {note ? <p className="mt-2 text-[11px] text-slate-500">{note}</p> : null}
+      {note ? <p className="mt-2">{note}</p> : null}
     </figure>
   );
 }
@@ -586,12 +604,12 @@ function HistoryFeeChart({ runs }: { runs: ComparisonHistoryRun[] }) {
     { key: "ai", color: BUILDER_COLORS.ai, label: "AI", pick: (run: ComparisonHistoryRun) => run.ai_validated_fee_satoshis },
   ];
   return (
-    <figure className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:col-span-2">
-      <figcaption className="text-sm font-semibold text-slate-950">Validated fee across recent freezes</figcaption>
-      <p className="mt-0.5 text-[11px] text-slate-500">Sats · each point is a separate snapshot; do not treat this as one controlled experiment</p>
+    <figure className="chain-chart wide">
+      <figcaption>Validated fee across recent freezes</figcaption>
+      <p className="mt-0.5">Sats · each point is a separate snapshot; do not treat this as one controlled experiment</p>
       <svg viewBox={`0 0 ${width} ${height}`} className="mt-2 w-full" role="img" aria-label="Validated fee across recent freezes">
-        <line x1={left} y1={bottom} x2={right} y2={bottom} stroke="#cbd5e1" />
-        <line x1={left} y1={top} x2={left} y2={bottom} stroke="#cbd5e1" />
+        <line x1={left} y1={bottom} x2={right} y2={bottom} stroke="#2a3648" />
+        <line x1={left} y1={top} x2={left} y2={bottom} stroke="#2a3648" />
         {series.map((line) => {
           const points = rows
             .map((run, index) => {
@@ -610,10 +628,10 @@ function HistoryFeeChart({ runs }: { runs: ComparisonHistoryRun[] }) {
           })
         )}
       </svg>
-      <ul className="mt-1 flex flex-wrap gap-4 text-xs text-slate-700">
+      <ul className="chain-legend">
         {series.map((line) => (
-          <li key={line.key} className="flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: line.color }} />
+          <li key={line.key}>
+            <span className="chain-swatch" style={{ background: line.color }} />
             {line.label}
           </li>
         ))}
@@ -680,13 +698,14 @@ function ResultCharts({
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-sm font-semibold text-slate-950">Research comparison charts</h2>
-        <p className="mt-1 text-xs text-slate-600">
+        <p className="chain-kicker">Same freeze</p>
+        <h2 className="chain-section-title">Research comparison charts</h2>
+        <p className="chain-section-copy mt-1">
           Charts use prototype-validated metrics from the same frozen live snapshot.
           Missing values are shown as N/A and are not drawn as zero.
         </p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="chain-charts">
         <GroupedBarChart
           title="Validated fee revenue"
           unit="satoshis"
@@ -706,7 +725,7 @@ function ResultCharts({
         <CompositionChart
           title="Transaction-set overlap"
           parts={[
-            { label: "Shared by all three", value: meta?.set_diffs?.shared_all_three ?? null, color: "#0f766e" },
+            { label: "Shared by all three", value: meta?.set_diffs?.shared_all_three ?? null, color: "#2dd4bf" },
             { label: "Only Strict", value: meta?.set_diffs?.only_strict ?? null, color: BUILDER_COLORS.strict },
             { label: "Only Knapsack", value: meta?.set_diffs?.only_knapsack ?? null, color: BUILDER_COLORS.knapsack },
             { label: "Only AI", value: meta?.set_diffs?.only_improved_ai ?? null, color: BUILDER_COLORS.ai },
@@ -722,28 +741,28 @@ function ResultCharts({
 function HistoryTable({ runs }: { runs: ComparisonHistoryRun[] }) {
   if (runs.length === 0) return null;
   return (
-    <details className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <summary className="cursor-pointer text-sm font-semibold text-slate-950">Recent comparison history</summary>
-      <p className="mt-1 text-xs text-slate-500">Each row is one freeze. Do not mix fees across snapshots.</p>
+    <details className="chain-panel chain-history">
+      <summary>Recent comparison history</summary>
+      <p className="chain-note">Each row is one freeze. Do not mix fees across snapshots.</p>
       <div className="mt-3 overflow-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="text-slate-500">
+        <table className="chain-table">
+          <thead>
             <tr>
-              <th className="py-1 pr-3">When</th>
-              <th className="py-1 pr-3">Strict</th>
-              <th className="py-1 pr-3">Knapsack</th>
-              <th className="py-1 pr-3">AI</th>
-              <th className="py-1">AI − Strict</th>
+              <th>When</th>
+              <th>Strict</th>
+              <th>Knapsack</th>
+              <th>AI</th>
+              <th>AI − Strict</th>
             </tr>
           </thead>
           <tbody>
             {runs.slice(0, 8).map((run) => (
-              <tr key={run.run_id || `${run.snapshot_id}-${run.created_at}`} className="border-t border-slate-100 text-slate-800">
-                <td className="py-1 pr-3">{run.created_at || "N/A"}</td>
-                <td className="py-1 pr-3 figure">{formatCount(run.strict_validated_fee_satoshis)}</td>
-                <td className="py-1 pr-3 figure">{formatCount(run.knapsack_validated_fee_satoshis)}</td>
-                <td className="py-1 pr-3 figure">{formatCount(run.ai_validated_fee_satoshis)}</td>
-                <td className="py-1 figure">{formatSigned(run.fee_difference_satoshis)}</td>
+              <tr key={run.run_id || `${run.snapshot_id}-${run.created_at}`}>
+                <td>{run.created_at || "N/A"}</td>
+                <td className="figure">{formatCount(run.strict_validated_fee_satoshis)}</td>
+                <td className="figure">{formatCount(run.knapsack_validated_fee_satoshis)}</td>
+                <td className="figure">{formatCount(run.ai_validated_fee_satoshis)}</td>
+                <td className="figure">{formatSigned(run.fee_difference_satoshis)}</td>
               </tr>
             ))}
           </tbody>
@@ -869,51 +888,69 @@ export default function App() {
     }
   }
 
+  const collecting = live?.state === "loading";
+
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
-      <header className="border-b border-slate-200 bg-slate-950 px-6 py-5 text-white">
-        <p className="text-lg font-semibold tracking-tight">BLOCKChaiN</p>
-        <p className="mt-1 max-w-3xl text-sm text-slate-300">
-          Live Bitcoin mempool comparison of Strict Fee-Rate, Dependency-Aware Knapsack, and Improved Dependency-Aware AI on one frozen snapshot.
-        </p>
+    <div className="chain-app">
+      <header className="chain-header">
+        <div className="chain-header-row">
+          <div className="chain-brand-lockup">
+            <ChainMark />
+            <div>
+              <p className="chain-brand">BLOCKChaiN</p>
+              <p className="chain-tagline">
+                Live Bitcoin mempool comparison of Strict Fee-Rate, Dependency-Aware Knapsack, and Improved Dependency-Aware AI on one frozen snapshot.
+              </p>
+            </div>
+          </div>
+          <div className="chain-links" aria-hidden="true">
+            <span className="chain-link"><i style={{ background: BUILDER_COLORS.strict }} />Strict</span>
+            <span className="chain-link"><i style={{ background: BUILDER_COLORS.knapsack }} />Knapsack</span>
+            <span className="chain-link"><i style={{ background: BUILDER_COLORS.ai }} />Improved AI</span>
+          </div>
+        </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <main className="chain-main">
         <aside className="space-y-4">
-          <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h1 className="text-sm font-semibold text-slate-950">Live Bitcoin Mempool</h1>
-            <p className="mt-2 text-xs leading-5 text-slate-600">
+          <section className="chain-panel">
+            <p className="chain-kicker">Blockstream Esplora</p>
+            <div className="chain-feed-head">
+              <span className={collecting ? "chain-pulse" : "chain-pulse is-idle"} />
+              <h1 className="chain-title">Live Bitcoin Mempool</h1>
+            </div>
+            <p className="chain-copy">
               {liveDataset?.reason || "Fetching the current Blockstream Esplora mempool."}
             </p>
-            {listError ? <p className="mt-3 text-sm text-red-800">{listError}</p> : null}
-            <dl className="mt-4 grid gap-2 text-sm">
+            {listError ? <p className="chain-alert">{listError}</p> : null}
+            <dl className="chain-metrics">
               <Metric label="Feed state" value={live?.state || "starting"} />
               <Metric label="Loaded transactions" value={formatCount(live?.loaded)} />
               <Metric label="Provider listing" value={formatCount(live?.provider_count)} />
             </dl>
-            {live?.note ? <p className="mt-3 text-xs text-amber-800">{live.note}</p> : null}
-            {live?.error ? <p className="mt-3 text-sm text-red-800">{live.error}</p> : null}
+            {live?.note ? <p className="chain-warn">{live.note}</p> : null}
+            {live?.error ? <p className="chain-alert">{live.error}</p> : null}
             {paused ? (
-              <div className="mt-4 grid grid-cols-1 gap-2">
-                <button type="button" disabled={busy} onClick={() => void continueLive()} className="rounded-md border border-slate-900 px-3 py-2 text-sm font-medium text-slate-950 disabled:opacity-50">
+              <div className="chain-actions">
+                <button type="button" disabled={busy} onClick={() => void continueLive()} className="chain-btn chain-btn-ghost">
                   Continue collecting
                 </button>
-                <button type="button" disabled={busy} onClick={() => void build()} className="rounded-md bg-sky-700 px-3 py-2 text-sm font-medium text-white disabled:opacity-50">
+                <button type="button" disabled={busy} onClick={() => void build()} className="chain-btn chain-btn-primary">
                   {busy ? "Building…" : "Freeze and compare"}
                 </button>
               </div>
             ) : (
-              <button type="button" disabled={!liveDataset?.can_build || busy} onClick={() => void build()} className="mt-4 w-full rounded-md bg-sky-700 px-3 py-2 text-sm font-medium text-white disabled:opacity-50">
+              <button type="button" disabled={!liveDataset?.can_build || busy} onClick={() => void build()} className="chain-btn chain-btn-primary mt-4 w-full">
                 {busy ? "Building three blocks…" : "Stop and compare"}
               </button>
             )}
-            {runError ? <p className="mt-3 text-sm text-red-800">{runError}</p> : null}
-            {loadedNote ? <p className="mt-3 text-xs text-slate-600">{loadedNote}</p> : null}
-            {loadedCount != null ? <p className="mt-2 text-xs text-slate-500">Last freeze: {loadedCount.toLocaleString("en-US")} transactions.</p> : null}
+            {runError ? <p className="chain-alert">{runError}</p> : null}
+            {loadedNote ? <p className="chain-note">{loadedNote}</p> : null}
+            {loadedCount != null ? <p className="chain-note">Last freeze: {loadedCount.toLocaleString("en-US")} transactions.</p> : null}
           </section>
         </aside>
 
-        <div className="space-y-4">
+        <div className="chain-stage">
           {(strict || knapsack || ai) ? (
             <ComparisonSummary
               meta={compareMeta}
@@ -923,12 +960,13 @@ export default function App() {
               capacityLimit={compareMeta?.capacity_limit ?? strict?.capacity_limit ?? null}
             />
           ) : (
-            <section className="rounded-xl border border-dashed border-slate-300 bg-white/70 p-4 text-sm text-slate-600">
+            <section className="chain-empty">
+              <strong>Awaiting a frozen block</strong>
               Collect live mempool transactions, then freeze one snapshot. All three algorithms run on that exact freeze.
             </section>
           )}
 
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="chain-cards">
             <BlockCard
               title="Strict Fee-Rate"
               detail="Selects transactions based on individual fee rate while respecting required parent dependencies."

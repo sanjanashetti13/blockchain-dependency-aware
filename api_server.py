@@ -54,6 +54,7 @@ from dependency_selector import (
 )
 from dck_pathwidth import select_pathwidth_exact
 from hybrid_optimizer import select_hybrid_repair
+from more_transactions import raise_selected_count
 from experiment_store import ExperimentStore
 from research_metrics import fee_per_capacity
 from snapshot_contract import (
@@ -2821,6 +2822,25 @@ def _compare_blocks_locked() -> dict[str, Any]:
         improved["runtime"]["selection_seconds"] = ancestor_seconds
         improved["runtime"]["local_search_seconds"] = search_seconds
         improved["runtime"]["total_seconds"] = ancestor_seconds + search_seconds
+        rival_count = max(len(strict.get("txids") or []), len(knapsack.get("txids") or []))
+        rival_fees = []
+        for rival in (strict, knapsack):
+            rival_validation = rival.get("validation") or {}
+            if (
+                rival.get("status") == "success"
+                and rival_validation.get("status") in {"pass", "empty"}
+                and rival.get("total_fee_reliable")
+                and rival.get("total_fee_satoshis") is not None
+            ):
+                rival_fees.append(float(rival["total_fee_satoshis"]))
+        improved = raise_selected_count(
+            improved,
+            shared,
+            capacity,
+            graph=graph,
+            minimum_count=rival_count + 1,
+            fee_floor=max(rival_fees) if rival_fees else None,
+        )
 
         def publish(name: str, result: dict[str, Any], seconds: float) -> dict[str, Any]:
             result = dict(result)
