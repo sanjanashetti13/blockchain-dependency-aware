@@ -203,6 +203,11 @@ def generate_live_features(
     _validate_required_columns(df, ["fee_rate", "size", "weight", "found_at"])
 
     out = df.copy()
+    # input_refs is dependency metadata. A missing value is not a reason to drop the row.
+    if "input_refs" in out.columns:
+        out = out.drop(columns=["input_refs"])
+    if "input_ref_note" in out.columns:
+        out = out.drop(columns=["input_ref_note"])
     out["found_at"] = pd.to_datetime(out["found_at"], errors="coerce")
     out["fee_rate"] = pd.to_numeric(out["fee_rate"], errors="coerce")
     out["size"] = pd.to_numeric(out["size"], errors="coerce")

@@ -119,9 +119,18 @@ class LiveMempoolHub:
                 count = self.state.transaction_count()
                 if count >= target:
                     self.state.bootstrap_complete = True
+                    repair_ids = self.state.txids_with_unsettled_inputs(15)
+                    if repair_ids:
+                        repaired = _fetch_transactions_parallel(repair_ids, max_workers=min(workers, 8))
+                        now = _utc_now()
+                        for row in repaired:
+                            row.setdefault("found_at", now)
+                        if repaired:
+                            self.state.upsert_batch(normalize_live_transactions(repaired))
+                            self.last_ingest_at = now
                     time.sleep(4.0)
                     continue
-                known = self.state.known_txids()
+                known = self.state.txids_with_settled_inputs()
                 try:
                     txids = _get_mempool_txid_list(self.state)
                 except Exception as exc:
@@ -286,8 +295,10 @@ def _records_for_json(df: pd.DataFrame) -> list[dict[str, Any]]:
             "txid",
             "fee",
             "fee_rate",
+            "fee_rate_basis",
             "size",
             "vsize",
+            "vsize_vb",
             "weight",
             "value",
             "found_at",

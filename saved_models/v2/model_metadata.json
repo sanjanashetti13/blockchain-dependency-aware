@@ -1,0 +1,80 @@
+{
+  "artifact_version": "v2",
+  "created_at_utc": "2026-10-10T13:06:01.893424+00:00",
+  "dataset_path": "C:\\KLE\\KLE_Projects\\Blockchain proj docs\\proj edi\\blockchain_ai original(copy)\\datasets\\seed_mempool_1m.parquet",
+  "dataset_rows_loaded": 999975,
+  "rows_after_point_in_time_features": 999975,
+  "target_definition": "log1p(mined_at - found_at), in seconds, for transactions that are observed to confirm. This is future delay after first observation. It is not the time the transaction has already waited.",
+  "prediction_timestamp": "found_at",
+  "feature_list": [
+    "fee_rate",
+    "size",
+    "weight",
+    "fee_per_weight",
+    "pending_count",
+    "fee_rank",
+    "higher_fee_competitor_count",
+    "fee_gap_to_pool_max"
+  ],
+  "excluded_legacy_features": [
+    "arrival_rank",
+    "mempool_density",
+    "tx_age_seconds",
+    "urgency_score",
+    "relative_age_percentile"
+  ],
+  "right_censoring": "Rows without a mined_at after found_at are dropped. This seed extract contains only observed confirmations, so unconfirmed and evicted transactions are not in the label.",
+  "split": {
+    "train_found_at_exclusive_end": "2025-09-29 19:26:14+00:00",
+    "validation_found_at_exclusive_end": "2025-10-04 20:18:13+00:00",
+    "test_found_at_inclusive_start": "2025-10-04 20:18:13+00:00",
+    "train_rows": 728381,
+    "validation_rows": 135557,
+    "test_rows": 136037,
+    "distinct_timestamps": 281916
+  },
+  "hyperparameters": {
+    "n_estimators": 60,
+    "max_depth": 4,
+    "learning_rate": 0.1,
+    "random_state": 42,
+    "selected_on_test": false,
+    "validation_used_for_selection": false
+  },
+  "regression": {
+    "validation": {
+      "rows": 135557,
+      "mae_seconds": 753.2724570835462,
+      "rmse_seconds": 1954.4430120019024,
+      "median_abs_seconds": 240.34597778320324,
+      "r2_log_target": 0.4470902615712993,
+      "baseline_train_median_mae_seconds": 915.8549318736767,
+      "baseline_definition": "Predict the training-set median of log1p(confirmation delay) for every test row."
+    },
+    "test": {
+      "rows": 136037,
+      "mae_seconds": 596.7132839400658,
+      "rmse_seconds": 1608.3905885076824,
+      "median_abs_seconds": 221.6256103515625,
+      "r2_log_target": 0.3666953507471674,
+      "baseline_train_median_mae_seconds": 716.5488653822122,
+      "baseline_definition": "Predict the training-set median of log1p(confirmation delay) for every test row."
+    }
+  },
+  "ranking": {
+    "validation": {
+      "ndcg_at_10": 0.8659655699246841,
+      "fee_rate_baseline_ndcg_at_10": 0.7930434088923939,
+      "groups_scored": 525,
+      "relevance": "1 / (1 + confirmation_delay_seconds). Higher means a shorter observed delay."
+    },
+    "test": {
+      "ndcg_at_10": 0.869356326198914,
+      "fee_rate_baseline_ndcg_at_10": 0.791735171699284,
+      "groups_scored": 508,
+      "relevance": "1 / (1 + confirmation_delay_seconds). Higher means a shorter observed delay."
+    }
+  },
+  "live_inference_ready": false,
+  "live_inference_reason": "Held-out metrics are for this seed extract only. The original full training parquet is absent. Live snapshots are scored after arrival, while these labels are delay from first observation. This version stays out of the default live path."
+}

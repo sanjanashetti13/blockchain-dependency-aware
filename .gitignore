@@ -24,9 +24,15 @@ Thumbs.db
 AI_RANKER_DIAGNOSTIC_REPORT.md
 _tmp_test_report.md
 
-# Large training data (optional — remove if you want to track with Git LFS)
-datasets/*.parquet
-datasets/bitcoin_data.parquet
+# Large local sources. These stay on disk and are not frontend assets.
+bitcoin_mempool_dataset/
+datasets/bitcoin_mempool_lifecycle.parquet
+datasets/hf_lifecycle_raw/
+datasets/archive (2).zip
+datasets/dataset2_mempoolscape/
+data/bitcoin_mempool_2021/
+data/sipa_mempool/
+data/dashboard_result_cache/
 
 # Jupyter
 .ipynb_checkpoints/

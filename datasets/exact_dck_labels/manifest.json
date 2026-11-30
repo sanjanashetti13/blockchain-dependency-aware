@@ -1,0 +1,585 @@
+{
+  "accepted": [
+    {
+      "accepted": true,
+      "capacity_vb": 12,
+      "fingerprint": "8616162c2b8bb3014383b54b01ae8d6faf5974d50c128768d74a15d7abacbbcd",
+      "instance_id": "independent-71001",
+      "optimal_fee_satoshis": 67,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 71001,
+      "solver_txids": [
+        "synthetic-71001-000001",
+        "synthetic-71001-000002",
+        "synthetic-71001-000003",
+        "synthetic-71001-000004",
+        "synthetic-71001-000005"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "independent",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-71001-000001",
+        "synthetic-71001-000002",
+        "synthetic-71001-000003",
+        "synthetic-71001-000004",
+        "synthetic-71001-000005"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-71001-000001",
+        "synthetic-71001-000002",
+        "synthetic-71001-000003",
+        "synthetic-71001-000004",
+        "synthetic-71001-000005"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 12,
+      "fingerprint": "619eaffa31d3a8b7e822ca62faee562c0c6cee60a00da0ab631c2b1a421fb968",
+      "instance_id": "independent-71002",
+      "optimal_fee_satoshis": 61,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 71002,
+      "solver_txids": [
+        "synthetic-71002-000000",
+        "synthetic-71002-000001",
+        "synthetic-71002-000002",
+        "synthetic-71002-000003"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "independent",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-71002-000000",
+        "synthetic-71002-000001",
+        "synthetic-71002-000002",
+        "synthetic-71002-000003"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-71002-000000",
+        "synthetic-71002-000001",
+        "synthetic-71002-000002",
+        "synthetic-71002-000003"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 12,
+      "fingerprint": "0550c715c85e4cc704006eaeafe450bd125defb77f1091aa240adf2177171ad0",
+      "instance_id": "independent-71003",
+      "optimal_fee_satoshis": 55,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 71003,
+      "solver_txids": [
+        "synthetic-71003-000000",
+        "synthetic-71003-000003",
+        "synthetic-71003-000005"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "independent",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-71003-000000",
+        "synthetic-71003-000003",
+        "synthetic-71003-000005"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-71003-000000",
+        "synthetic-71003-000003",
+        "synthetic-71003-000005"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 12,
+      "fingerprint": "d1ffc543d66f67a9727d07a86dacd6ac4c124e6a0466d501e374f713faf13ddd",
+      "instance_id": "independent-71004",
+      "optimal_fee_satoshis": 50,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 71004,
+      "solver_txids": [
+        "synthetic-71004-000001",
+        "synthetic-71004-000003",
+        "synthetic-71004-000004",
+        "synthetic-71004-000005"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "validation",
+      "structure": "independent",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-71004-000001",
+        "synthetic-71004-000003",
+        "synthetic-71004-000004",
+        "synthetic-71004-000005"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-71004-000001",
+        "synthetic-71004-000003",
+        "synthetic-71004-000004",
+        "synthetic-71004-000005"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 12,
+      "fingerprint": "138585fc8198f1cf86ee8a045db4fbe4e2bafe455d4b4fcd0d5eb4c6aaea3a5a",
+      "instance_id": "independent-71005",
+      "optimal_fee_satoshis": 50,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 71005,
+      "solver_txids": [
+        "synthetic-71005-000000",
+        "synthetic-71005-000003",
+        "synthetic-71005-000004",
+        "synthetic-71005-000005"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "validation",
+      "structure": "independent",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-71005-000000",
+        "synthetic-71005-000003",
+        "synthetic-71005-000004",
+        "synthetic-71005-000005"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-71005-000000",
+        "synthetic-71005-000003",
+        "synthetic-71005-000004",
+        "synthetic-71005-000005"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 12,
+      "fingerprint": "789d390cafd29d96753570c7888d8f679a3f47bba8de4888d942549cbc0b4557",
+      "instance_id": "independent-71006",
+      "optimal_fee_satoshis": 56,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 71006,
+      "solver_txids": [
+        "synthetic-71006-000000",
+        "synthetic-71006-000001",
+        "synthetic-71006-000002",
+        "synthetic-71006-000005"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "test",
+      "structure": "independent",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-71006-000000",
+        "synthetic-71006-000001",
+        "synthetic-71006-000002",
+        "synthetic-71006-000005"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-71006-000000",
+        "synthetic-71006-000001",
+        "synthetic-71006-000002",
+        "synthetic-71006-000005"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 14,
+      "fingerprint": "e37c55910dd53d4ecfea4dad835f56f664be737d548a0d60a9dfeeb260e67702",
+      "instance_id": "chain-72001",
+      "optimal_fee_satoshis": 51,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 72001,
+      "solver_txids": [
+        "synthetic-72001-000000",
+        "synthetic-72001-000001",
+        "synthetic-72001-000002",
+        "synthetic-72001-000003"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "chain",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-72001-000000",
+        "synthetic-72001-000001",
+        "synthetic-72001-000002",
+        "synthetic-72001-000003"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-72001-000000",
+        "synthetic-72001-000001",
+        "synthetic-72001-000002",
+        "synthetic-72001-000003"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 14,
+      "fingerprint": "11d0c8ee1cafa99b0e08994d2f5c8fad2c201de10c748623f84a4da24181f653",
+      "instance_id": "chain-72002",
+      "optimal_fee_satoshis": 49,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 72002,
+      "solver_txids": [
+        "synthetic-72002-000000",
+        "synthetic-72002-000001",
+        "synthetic-72002-000002",
+        "synthetic-72002-000003",
+        "synthetic-72002-000004"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "chain",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-72002-000000",
+        "synthetic-72002-000001",
+        "synthetic-72002-000002",
+        "synthetic-72002-000003",
+        "synthetic-72002-000004"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-72002-000000",
+        "synthetic-72002-000001",
+        "synthetic-72002-000002",
+        "synthetic-72002-000003",
+        "synthetic-72002-000004"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 14,
+      "fingerprint": "c8a92ecc3a2ca221293c34acb981ec936962ce6f4e1384fdd601df34568f449a",
+      "instance_id": "chain-72003",
+      "optimal_fee_satoshis": 58,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 72003,
+      "solver_txids": [
+        "synthetic-72003-000000",
+        "synthetic-72003-000001",
+        "synthetic-72003-000002",
+        "synthetic-72003-000003",
+        "synthetic-72003-000004"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "chain",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-72003-000000",
+        "synthetic-72003-000001",
+        "synthetic-72003-000002",
+        "synthetic-72003-000003",
+        "synthetic-72003-000004"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-72003-000000",
+        "synthetic-72003-000001",
+        "synthetic-72003-000002",
+        "synthetic-72003-000003",
+        "synthetic-72003-000004"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 14,
+      "fingerprint": "31504b04b77d38a6b3754728b8eac01772f352b457f636767b859e3cff1c5b03",
+      "instance_id": "chain-72004",
+      "optimal_fee_satoshis": 49,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 72004,
+      "solver_txids": [
+        "synthetic-72004-000000",
+        "synthetic-72004-000001",
+        "synthetic-72004-000002",
+        "synthetic-72004-000003"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "chain",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-72004-000000",
+        "synthetic-72004-000001",
+        "synthetic-72004-000002",
+        "synthetic-72004-000003"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-72004-000000",
+        "synthetic-72004-000001",
+        "synthetic-72004-000002",
+        "synthetic-72004-000003"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 12,
+      "fingerprint": "5eee08fda10fc1b23c5576efca39570cb08cb98e5f71f77b4d36eef2b14750ff",
+      "instance_id": "conflicts-73001",
+      "optimal_fee_satoshis": 47,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 73001,
+      "solver_txids": [
+        "synthetic-73001-000000",
+        "synthetic-73001-000001",
+        "synthetic-73001-000002",
+        "synthetic-73001-000003"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "conflicts",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-73001-000000",
+        "synthetic-73001-000001",
+        "synthetic-73001-000002",
+        "synthetic-73001-000003"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-73001-000000",
+        "synthetic-73001-000001",
+        "synthetic-73001-000002",
+        "synthetic-73001-000003"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 12,
+      "fingerprint": "d277077c7e9ad3c133806e5a3c317fd18e1ba64a1a16ca5564806d7291fc050e",
+      "instance_id": "conflicts-73002",
+      "optimal_fee_satoshis": 42,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 73002,
+      "solver_txids": [
+        "synthetic-73002-000000",
+        "synthetic-73002-000001",
+        "synthetic-73002-000003",
+        "synthetic-73002-000005"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "conflicts",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-73002-000000",
+        "synthetic-73002-000001",
+        "synthetic-73002-000003",
+        "synthetic-73002-000005"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-73002-000000",
+        "synthetic-73002-000001",
+        "synthetic-73002-000003",
+        "synthetic-73002-000005"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 12,
+      "fingerprint": "038db31483130d820e86b7d5f3126949d2c4cf0ffb2eb60123b1e6971ec8bd63",
+      "instance_id": "conflicts-73003",
+      "optimal_fee_satoshis": 67,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 73003,
+      "solver_txids": [
+        "synthetic-73003-000000",
+        "synthetic-73003-000001",
+        "synthetic-73003-000004",
+        "synthetic-73003-000005"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "conflicts",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-73003-000000",
+        "synthetic-73003-000001",
+        "synthetic-73003-000004",
+        "synthetic-73003-000005"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-73003-000000",
+        "synthetic-73003-000001",
+        "synthetic-73003-000004",
+        "synthetic-73003-000005"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 12,
+      "fingerprint": "4e356f7110464616c7e88415e47cdccc13ac1a1511c364eb500ab50342631530",
+      "instance_id": "conflicts-73004",
+      "optimal_fee_satoshis": 34,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": 73004,
+      "solver_txids": [
+        "synthetic-73004-000000",
+        "synthetic-73004-000002",
+        "synthetic-73004-000005"
+      ],
+      "source": "generate_synthetic_mempool",
+      "split": "train",
+      "structure": "conflicts",
+      "transactions": 6,
+      "transactions_in_every_optimum": [
+        "synthetic-73004-000000",
+        "synthetic-73004-000002",
+        "synthetic-73004-000005"
+      ],
+      "transactions_in_some_optimum": [
+        "synthetic-73004-000000",
+        "synthetic-73004-000002",
+        "synthetic-73004-000005"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 1,
+      "fingerprint": "0269233eaa6c912b4e52a52122c391fb8cb9d4dbc7ecfe894e04301c65ea0b07",
+      "instance_id": "tie-equal-fee",
+      "note": "fixed rows, not a random draw",
+      "optimal_fee_satoshis": 5,
+      "optimal_solution_count": 2,
+      "reason": null,
+      "seed": null,
+      "solver_txids": [
+        "tie-a"
+      ],
+      "source": "hand_constructed",
+      "split": "test",
+      "structure": "tie-equal-fee",
+      "transactions": 2,
+      "transactions_in_every_optimum": [],
+      "transactions_in_some_optimum": [
+        "tie-a",
+        "tie-b"
+      ]
+    },
+    {
+      "accepted": true,
+      "capacity_vb": 6,
+      "fingerprint": "02f271ccfaf9b9393873b7cf4e09bc48c12922bdd3e2c83fd8ca224cd547d294",
+      "instance_id": "tight-two-components",
+      "note": "fixed rows, not a random draw",
+      "optimal_fee_satoshis": 13,
+      "optimal_solution_count": 1,
+      "reason": null,
+      "seed": null,
+      "solver_txids": [
+        "b1",
+        "b2"
+      ],
+      "source": "hand_constructed",
+      "split": "test",
+      "structure": "tight-two-components",
+      "transactions": 4,
+      "transactions_in_every_optimum": [
+        "b1",
+        "b2"
+      ],
+      "transactions_in_some_optimum": [
+        "b1",
+        "b2"
+      ]
+    }
+  ],
+  "accepted_instances": 16,
+  "dataset_version": "exact-dck-labels-1",
+  "excluded": [
+    {
+      "accepted": false,
+      "capacity_vb": 4,
+      "control": "expected_unsupported",
+      "exactness": "unsupported",
+      "fingerprint": "27f88892cad7d78ca971790a16de7f3dddb17b3af612b9162635b329d8769dc8",
+      "instance_id": "reject-above-layout-cutoff",
+      "reason": "solver_unsupported",
+      "seed": null,
+      "solver_status": "unsupported",
+      "source": "negative_control",
+      "structure": "expected_unsupported",
+      "transactions": 10
+    },
+    {
+      "accepted": false,
+      "capacity_vb": 1,
+      "control": "expected_duplicate_txid",
+      "fingerprint": "ed2746722ff888b0f7109312b8b6f32a3598c17b411b57eb2bf228d5d722c04f",
+      "instance_id": "reject-duplicate-txid",
+      "reason": "duplicate_txid",
+      "seed": null,
+      "source": "negative_control",
+      "structure": "expected_duplicate_txid",
+      "transactions": 1
+    },
+    {
+      "accepted": false,
+      "capacity_vb": 5,
+      "control": "expected_repeated_outpoint",
+      "eligible_transactions": 1,
+      "fingerprint": "19cdae491acffdc1ed85cdbee5f0d0a67929fd6e850b0076b768b0b3a0477846",
+      "instance_id": "reject-repeated-outpoint",
+      "reason": "eligible_subset_smaller_than_snapshot",
+      "seed": null,
+      "source": "negative_control",
+      "structure": "expected_repeated_outpoint",
+      "transactions": 2
+    },
+    {
+      "accepted": false,
+      "capacity_vb": 2,
+      "control": "expected_unreliable_fee",
+      "fingerprint": "a7f491cc6c344d6c48776cb37668ce382ccabb3fad97dcb48080b340e676d3ee",
+      "instance_id": "reject-zero-fee-parent",
+      "reason": "unreliable_fee",
+      "seed": null,
+      "source": "negative_control",
+      "structure": "expected_unreliable_fee",
+      "transactions": 2
+    }
+  ],
+  "excluded_instances": 4,
+  "feature_columns": [
+    "fee_rate",
+    "size",
+    "weight",
+    "fee_per_weight",
+    "pending_count",
+    "fee_rank",
+    "higher_fee_competitor_count",
+    "fee_gap_to_pool_max"
+  ],
+  "feature_note": "Features are computed from the frozen instance before the label is attached. pending_count, fee_rank, higher_fee_competitor_count, and fee_gap_to_pool_max use the whole simultaneous candidate pool. They do not use confirmation time.",
+  "found_at": "2026-01-01T00:00:00+00:00",
+  "not_features": [
+    "in_every_optimum",
+    "split",
+    "optimal_fee_satoshis",
+    "solver_txids",
+    "exactness"
+  ],
+  "row_count": 90,
+  "rows_sha256": "d343acc5808af8aed42eaa1facd38c5fccf247764c7bb39dcb130004fcac40ec",
+  "solver_version": "pathwidth-maxdck-journal-theorem5-1",
+  "target": "in_every_optimum",
+  "target_definition": "1 when the transaction is in every maximum-fee feasible subset of its frozen instance; 0 otherwise. Transactions that belong to only some optimal subsets are 0."
+}

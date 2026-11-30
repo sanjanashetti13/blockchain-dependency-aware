@@ -478,8 +478,9 @@ def evaluate_ranker_extended(
         work = work.sample(n=max_rows, random_state=RANDOM_STATE)
     work = work.copy()
     if "found_at" in work.columns:
-        ts = pd.to_datetime(work["found_at"], errors="coerce", utc=True)
-        work[group_col] = (ts.astype("int64") // int(window_seconds * 1e9)).fillna(-1)
+        from leakage_safe import epoch_window_ids
+
+        work[group_col] = pd.Series(epoch_window_ids(work["found_at"], window_seconds), index=work.index).fillna(-1)
     else:
         work[group_col] = 0
 

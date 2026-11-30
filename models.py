@@ -220,6 +220,10 @@ def apply_live_inference(
     latency (expm1 of regressor output) is used as the runtime waittime proxy.
     No retraining occurs — saved models are used directly.
     """
+    from feature_schema import V2_FEATURE_SCHEMA, require_model_inputs
+
+    if list(features) == list(V2_FEATURE_SCHEMA.names):
+        require_model_inputs(df, list(features), V2_FEATURE_SCHEMA)
     out = df.copy()
     predicted_target = predict_latency(regressor, out, features)
     out["score"] = predicted_target

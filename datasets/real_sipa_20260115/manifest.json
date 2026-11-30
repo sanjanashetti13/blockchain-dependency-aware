@@ -1,0 +1,31 @@
+{
+  "source": "https://bitcoin.sipa.be/mempool_dumps/recent/20260115_60s.dat.xz",
+  "rows": 18201,
+  "parent_edges": 8787,
+  "snapshot_time_utc": "2026-01-15T00:00:53.783967+00:00",
+  "sha256": "b7f708c7713ccd952f3ee58d1ec1da6eac409a035c18b27a03da08917aafb95b",
+  "parser_version": "sipa-depgraph-snapshot-1",
+  "parser_report": {
+    "snapshot_time_utc": "2026-01-15T00:00:53.783967+00:00",
+    "timestamp_us": 1768435253783967,
+    "clusters": 9446,
+    "parsed_transactions": 18202,
+    "parent_edges_in_dump": 8787,
+    "rows_for_selection": 18201,
+    "dropped": {
+      "nonpositive_fee": 1,
+      "nonpositive_weight": 0,
+      "descendant_of_dropped": 0
+    },
+    "fee_min_satoshis": 11,
+    "fee_max_satoshis": 259120,
+    "vsize_sum": 44270399,
+    "conflicts_in_dump": null,
+    "conflict_note": "The DepGraph dump has no conflict or outpoint list. Distinct synthetic vouts avoid inventing double-spends. A passing conflict check does not mean the mempool had no conflicts.",
+    "txid_note": "Row identifiers are assigned by this parser. The dump does not contain network transaction ids.",
+    "size_note": "Dump sizes are weight units and are not required to be multiples of 4. vsize_vb is ceil(weight/4).",
+    "source_file": "C:\\KLE\\KLE_Projects\\Blockchain proj docs\\proj edi\\blockchain_ai original(copy)\\datasets\\sipa_dumps\\20260115_60s.dat.xz",
+    "sha256": "b7f708c7713ccd952f3ee58d1ec1da6eac409a035c18b27a03da08917aafb95b",
+    "parser_version": "sipa-depgraph-snapshot-1"
+  }
+}

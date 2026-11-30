@@ -1,5 +1,6 @@
 """Centralized configuration and constants for blockchain_ai."""
 
+import os
 from pathlib import Path
 
 
@@ -7,6 +8,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent
 DATASETS_DIR = PROJECT_ROOT / "datasets"
 MODELS_DIR = PROJECT_ROOT / "saved_models"
+# Corrected artifacts only. Live inference stays on the legacy models until a
+# version is explicitly selected and its schema has been checked.
+CORRECTED_MODEL_DIR = MODELS_DIR / "v2"
+ACTIVE_MODEL_VERSION = os.environ.get("BLOCKCHAIN_AI_MODEL_VERSION", "legacy")
 NOTEBOOKS_DIR = PROJECT_ROOT / "notebooks"
 
 
@@ -172,11 +177,28 @@ LIVE_TXID_CACHE_SECONDS = 900
 LIVE_INITIAL_POOL_TARGET = 800
 LIVE_BOOTSTRAP_EXTRA_POLLS = 6
 LIVE_ONGOING_TX_ENRICH_CAP = 40
+# Bounded GET /tx/{txid}/status checks during freeze. Not a confirmation sweep of the mempool.
+CONFIRMATION_LOOKUP_LIMIT = 800
+CONFIRMATION_LOOKUP_BUDGET_SECONDS = 30
+CONFIRMATION_LOOKUP_WORKERS = 4
+# Full-body fetches during freeze for rows whose stored inputs are missing or lack a parent id.
+INPUT_ENRICH_LIMIT = 160
+INPUT_ENRICH_BUDGET_SECONDS = 25
+INPUT_ENRICH_WORKERS = 4
+PARENT_STATUS_CACHE_PATH = PROJECT_ROOT / "experiment_outputs" / "parent_status_cache.json"
+PARENT_STATUS_CONFIRMED_TTL_SECONDS = 24 * 60 * 60
+PARENT_STATUS_UNCONFIRMED_TTL_SECONDS = 6 * 60 * 60
 # Recompute global rank features at most this often (keeps UI responsive).
 LIVE_FEATURE_RECOMPUTE_SECONDS = 2
 MIN_REALISTIC_POOL_SIZE = 250
 LIVE_MAX_BLOCKS_PER_CYCLE = 5
 LIVE_SEQUENTIAL_STRATEGY = "ai"
+
+# Automatic comparison cycle (FastAPI). One shared prototype budget for Miner, AI, and Optimized.
+# This is not Bitcoin's 4,000,000 weight-unit consensus limit.
+LIVE_CYCLE_INTERVAL_SECONDS = 15.0
+LIVE_CYCLE_HISTORY_LIMIT = 24
+LIVE_CYCLE_BLOCK_LIMIT = BLOCK_SIZE_LIMIT
 
 # Live feature drift diagnostics/stabilization
 LIVE_FEATURE_DIAGNOSTICS = True

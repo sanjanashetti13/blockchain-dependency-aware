@@ -1,0 +1,19 @@
+{
+  "schema_version": "real-mempool-collected-1",
+  "snapshot_id": "real_mempool_100k",
+  "source": "https://blockstream.info/api/mempool/txids",
+  "body_source": "Esplora GET /tx/{txid} with host failover",
+  "started_at": "2026-10-29T01:13:41.679970+00:00",
+  "updated_at": "2026-10-29T03:57:34.968039+00:00",
+  "target": 100000,
+  "distinct_transaction_ids": 45067,
+  "duplicate_ids_removed": 0,
+  "target_reached": false,
+  "transactions_with_inputs": 45059,
+  "transactions_with_fee": 45059,
+  "transactions_with_vsize": 45059,
+  "limit_reason": "The current mempool list returned 45067 distinct 64-character ids, below the 100000 target. Transactions from another time were not added. Body download paused after repeated HTTP 429 responses. Run the script again to resume.",
+  "sha256": "8fac5cdc894e1ed2c4db041a1d1a7e8368c32867014c5882bd85e03c9f541c95",
+  "simultaneous_snapshot": false,
+  "note": "One mempool membership list plus bodies downloaded during this run. Not an atomic network-wide snapshot."
+}

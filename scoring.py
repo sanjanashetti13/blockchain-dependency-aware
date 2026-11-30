@@ -231,8 +231,14 @@ def compute_hybrid_score(
     Positive core (renormalized to 1.0):
       fee_rate, fee_per_weight, tx_density, rank_score, utilization (1/size)
 
-    Economic mode (default):
-      final = 0.92 * positive_core + 0.08 * (1 - norm_latency)
+    Economic mode (default), with ``latency_bonus_weight`` defaulting to
+    ``HYBRID_LATENCY_BONUS_WEIGHT`` (0.10):
+      final = (1 - latency_bonus_weight) * positive_core + latency_bonus_weight * (1 - norm_latency)
+
+    When predicted wait is missing, latency is the constant 0.5, so the bonus
+    term is the same additive constant on every transaction. Inside a sum of
+    scores that constant still changes package rates, because a larger package
+    collects the constant more times.
 
     Legacy mode (economic_mode=False):
       final = positive_core - latency_weight * norm_latency

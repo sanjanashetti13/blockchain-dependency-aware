@@ -1,0 +1,15 @@
+{
+  "distinct_transaction_ids": 45067,
+  "duplicate_ids_removed": 0,
+  "transactions_with_fee": 45059,
+  "transactions_with_vsize": 45059,
+  "transactions_with_inputs": 45059,
+  "id_only_no_parent_list": 8,
+  "parse_status_counts": {
+    "body": 45059,
+    "id_only": 8
+  },
+  "eligible_note": "A row without an input list is not eligible. A missing parent is not treated as confirmed until the body marks it outside the mempool.",
+  "target_reached": false,
+  "limit_reason": "The current mempool list returned 45067 distinct 64-character ids, below the 100000 target. Transactions from another time were not added. Body download paused after repeated HTTP 429 responses. Run the script again to resume."
+}

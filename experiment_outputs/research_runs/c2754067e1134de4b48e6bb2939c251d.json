@@ -1,0 +1,378 @@
+{
+  "txids": [
+    "08cb51965a61fec3fa81daaa5618c469a68fef9d87a57e855af662989f109a9b",
+    "0d31b8478f400edfe39e57c6808705d4e04f866a5c14e57ce5ccd0a5f08806f9",
+    "1607c34225c44f2a920e09ba3d2e09b011804d6828fab52e4227070fbf0c56de",
+    "177612f4bf036bda2b98c684358f467920e285f084dbe4fd2e179ab014f2554e",
+    "1eda6f143ec1d7375ae1fd82f32af16347c871fe16290cbd0ac87d43590be22d",
+    "2dd6423dc702acebdf38069548c5c5a9d591988962f647d2800c37e835f8ea23",
+    "2f804cc2096aa616423f6353c2fa8f435e5df23ce8be36de68e2a4ae085316bf",
+    "3a462777f7085c113c4ac0a8110d3df74848f7fa0cee7cc3f9f947c58c830d5d",
+    "3b0dcb7bee7ac53b15e45e4820977a94cda4c754340b1d1348284226c0a935c0",
+    "3ee9a9d035d36614d85582a7aaa7482465a4a419baf0f5955dce788637bd3728",
+    "416cfb97e65c115fa2673f893a9fb662449ed26c613cbfc8ee3d20844cea2487",
+    "450279e727aa139b057c63f20cee20d487ae8167b215672be75fcc5e49eb9555",
+    "4eb43756a7ce5b7df99cf75e586fe4cbe0f8acd7e9dae54eaab241a71885cd0b",
+    "6086a490021eb7ee42f970bc639a3d7b79c4fa3f874f145d4f4e57d6db38b82a",
+    "708d1e3f0ff2593551a941387e747c0d7ce1cc884e0c5e8fe5f2edaa08dd24bb",
+    "73837517ae3444534b56e2bf67dd61c6fd4dfa688f3574e3493b9b9de72d825b",
+    "8ff40730281f76b8eac97410ce36fa5d75592d732b23b888939c39cdb0ce2be2",
+    "b87f8acd7bdb7cd2d4789c39fa244c27fedfa624216b6cdb40cbaa86f5e54433",
+    "9606e78a3ba09e426a5f19ad17093cf9d77ac3938990969ea96d93d943a358fa",
+    "b9229ec574f735fb5ccacb9f0d07485430a87dee0f758b55299f3cff311e54f4",
+    "c8bd9a8ce797c3551cd7b125a3abadc54f0620ffa11e5c1dba46f60474c37ae8",
+    "ce00caf8b7221f4f9a2f5553a6175e1a9bf14f8c3a833000330fd13ec84d573c",
+    "d2cd806e0f0fbaa87fa3d8038cddb5328450ef3de43d3a97dc686c8fc093d60d",
+    "dc99e8bc7e39c7c739780e786d5eb2c2a1b35d2d941941e4f8ecc9fad2542e6c",
+    "6e0a33afec710fa141190f6cc635ec8e5aba5620db2af49ad627eeb7eac593bb",
+    "de6d935c2506470bd2aed37afac4ee013b5f0d305e20c5a02775637d1b977bc9",
+    "51dd5723030b71d5c541ca678ea3e727fa82f7c1b67ac753115173802df6d00c",
+    "e92112dc6a7c838abc7b3ddf773b845443ed210f40c26da28d7d31c9062bf7a8",
+    "f0319a040374513b9c20a19d9222483fdaef8f6eaf5e331073bfeda5ccd9bd1b",
+    "f8a2f897e55374eff3a66bc590623c5becfc8c1f7ceeb86a2f8b1e15d58c75ff"
+  ],
+  "decisions": [
+    {
+      "txid": "73837517ae3444534b56e2bf67dd61c6fd4dfa688f3574e3493b9b9de72d825b",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "73837517ae3444534b56e2bf67dd61c6fd4dfa688f3574e3493b9b9de72d825b"
+      ],
+      "package_fee_satoshis": 7436.0,
+      "package_size": 371.0
+    },
+    {
+      "txid": "6e0a33afec710fa141190f6cc635ec8e5aba5620db2af49ad627eeb7eac593bb",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "dc99e8bc7e39c7c739780e786d5eb2c2a1b35d2d941941e4f8ecc9fad2542e6c",
+        "6e0a33afec710fa141190f6cc635ec8e5aba5620db2af49ad627eeb7eac593bb"
+      ],
+      "package_fee_satoshis": 8399.0,
+      "package_size": 446.0
+    },
+    {
+      "txid": "dc99e8bc7e39c7c739780e786d5eb2c2a1b35d2d941941e4f8ecc9fad2542e6c",
+      "outcome": "selected",
+      "reason": "required_ancestor",
+      "package_txids": [
+        "dc99e8bc7e39c7c739780e786d5eb2c2a1b35d2d941941e4f8ecc9fad2542e6c",
+        "6e0a33afec710fa141190f6cc635ec8e5aba5620db2af49ad627eeb7eac593bb"
+      ]
+    },
+    {
+      "txid": "f0319a040374513b9c20a19d9222483fdaef8f6eaf5e331073bfeda5ccd9bd1b",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "f0319a040374513b9c20a19d9222483fdaef8f6eaf5e331073bfeda5ccd9bd1b"
+      ],
+      "package_fee_satoshis": 12146.0,
+      "package_size": 970.0
+    },
+    {
+      "txid": "3ee9a9d035d36614d85582a7aaa7482465a4a419baf0f5955dce788637bd3728",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "3ee9a9d035d36614d85582a7aaa7482465a4a419baf0f5955dce788637bd3728"
+      ],
+      "package_fee_satoshis": 1220.0,
+      "package_size": 113.0
+    },
+    {
+      "txid": "2dd6423dc702acebdf38069548c5c5a9d591988962f647d2800c37e835f8ea23",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "2dd6423dc702acebdf38069548c5c5a9d591988962f647d2800c37e835f8ea23"
+      ],
+      "package_fee_satoshis": 1881.0,
+      "package_size": 184.0
+    },
+    {
+      "txid": "f8a2f897e55374eff3a66bc590623c5becfc8c1f7ceeb86a2f8b1e15d58c75ff",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "f8a2f897e55374eff3a66bc590623c5becfc8c1f7ceeb86a2f8b1e15d58c75ff"
+      ],
+      "package_fee_satoshis": 2260.0,
+      "package_size": 226.0
+    },
+    {
+      "txid": "b9229ec574f735fb5ccacb9f0d07485430a87dee0f758b55299f3cff311e54f4",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "b9229ec574f735fb5ccacb9f0d07485430a87dee0f758b55299f3cff311e54f4"
+      ],
+      "package_fee_satoshis": 678.0,
+      "package_size": 166.0
+    },
+    {
+      "txid": "8ff40730281f76b8eac97410ce36fa5d75592d732b23b888939c39cdb0ce2be2",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "8ff40730281f76b8eac97410ce36fa5d75592d732b23b888939c39cdb0ce2be2"
+      ],
+      "package_fee_satoshis": 908.0,
+      "package_size": 223.0
+    },
+    {
+      "txid": "3b0dcb7bee7ac53b15e45e4820977a94cda4c754340b1d1348284226c0a935c0",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "3b0dcb7bee7ac53b15e45e4820977a94cda4c754340b1d1348284226c0a935c0"
+      ],
+      "package_fee_satoshis": 2100.0,
+      "package_size": 519.0
+    },
+    {
+      "txid": "416cfb97e65c115fa2673f893a9fb662449ed26c613cbfc8ee3d20844cea2487",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "416cfb97e65c115fa2673f893a9fb662449ed26c613cbfc8ee3d20844cea2487"
+      ],
+      "package_fee_satoshis": 2696.0,
+      "package_size": 667.0
+    },
+    {
+      "txid": "6086a490021eb7ee42f970bc639a3d7b79c4fa3f874f145d4f4e57d6db38b82a",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "6086a490021eb7ee42f970bc639a3d7b79c4fa3f874f145d4f4e57d6db38b82a"
+      ],
+      "package_fee_satoshis": 2544.0,
+      "package_size": 631.0
+    },
+    {
+      "txid": "1eda6f143ec1d7375ae1fd82f32af16347c871fe16290cbd0ac87d43590be22d",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "1eda6f143ec1d7375ae1fd82f32af16347c871fe16290cbd0ac87d43590be22d"
+      ],
+      "package_fee_satoshis": 908.0,
+      "package_size": 226.0
+    },
+    {
+      "txid": "177612f4bf036bda2b98c684358f467920e285f084dbe4fd2e179ab014f2554e",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "177612f4bf036bda2b98c684358f467920e285f084dbe4fd2e179ab014f2554e"
+      ],
+      "package_fee_satoshis": 1388.0,
+      "package_size": 347.0
+    },
+    {
+      "txid": "51dd5723030b71d5c541ca678ea3e727fa82f7c1b67ac753115173802df6d00c",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "de6d935c2506470bd2aed37afac4ee013b5f0d305e20c5a02775637d1b977bc9",
+        "51dd5723030b71d5c541ca678ea3e727fa82f7c1b67ac753115173802df6d00c"
+      ],
+      "package_fee_satoshis": 1800.0,
+      "package_size": 451.0
+    },
+    {
+      "txid": "de6d935c2506470bd2aed37afac4ee013b5f0d305e20c5a02775637d1b977bc9",
+      "outcome": "selected",
+      "reason": "required_ancestor",
+      "package_txids": [
+        "de6d935c2506470bd2aed37afac4ee013b5f0d305e20c5a02775637d1b977bc9",
+        "51dd5723030b71d5c541ca678ea3e727fa82f7c1b67ac753115173802df6d00c"
+      ]
+    },
+    {
+      "txid": "b87f8acd7bdb7cd2d4789c39fa244c27fedfa624216b6cdb40cbaa86f5e54433",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "b87f8acd7bdb7cd2d4789c39fa244c27fedfa624216b6cdb40cbaa86f5e54433"
+      ],
+      "package_fee_satoshis": 609.0,
+      "package_size": 192.0
+    },
+    {
+      "txid": "08cb51965a61fec3fa81daaa5618c469a68fef9d87a57e855af662989f109a9b",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "08cb51965a61fec3fa81daaa5618c469a68fef9d87a57e855af662989f109a9b"
+      ],
+      "package_fee_satoshis": 654.0,
+      "package_size": 214.0
+    },
+    {
+      "txid": "2f804cc2096aa616423f6353c2fa8f435e5df23ce8be36de68e2a4ae085316bf",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "2f804cc2096aa616423f6353c2fa8f435e5df23ce8be36de68e2a4ae085316bf"
+      ],
+      "package_fee_satoshis": 984.0,
+      "package_size": 322.0
+    },
+    {
+      "txid": "9606e78a3ba09e426a5f19ad17093cf9d77ac3938990969ea96d93d943a358fa",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "0d31b8478f400edfe39e57c6808705d4e04f866a5c14e57ce5ccd0a5f08806f9",
+        "450279e727aa139b057c63f20cee20d487ae8167b215672be75fcc5e49eb9555",
+        "9606e78a3ba09e426a5f19ad17093cf9d77ac3938990969ea96d93d943a358fa"
+      ],
+      "package_fee_satoshis": 6618.0,
+      "package_size": 2195.0
+    },
+    {
+      "txid": "0d31b8478f400edfe39e57c6808705d4e04f866a5c14e57ce5ccd0a5f08806f9",
+      "outcome": "selected",
+      "reason": "required_ancestor",
+      "package_txids": [
+        "0d31b8478f400edfe39e57c6808705d4e04f866a5c14e57ce5ccd0a5f08806f9",
+        "450279e727aa139b057c63f20cee20d487ae8167b215672be75fcc5e49eb9555",
+        "9606e78a3ba09e426a5f19ad17093cf9d77ac3938990969ea96d93d943a358fa"
+      ]
+    },
+    {
+      "txid": "450279e727aa139b057c63f20cee20d487ae8167b215672be75fcc5e49eb9555",
+      "outcome": "selected",
+      "reason": "required_ancestor",
+      "package_txids": [
+        "0d31b8478f400edfe39e57c6808705d4e04f866a5c14e57ce5ccd0a5f08806f9",
+        "450279e727aa139b057c63f20cee20d487ae8167b215672be75fcc5e49eb9555",
+        "9606e78a3ba09e426a5f19ad17093cf9d77ac3938990969ea96d93d943a358fa"
+      ]
+    },
+    {
+      "txid": "708d1e3f0ff2593551a941387e747c0d7ce1cc884e0c5e8fe5f2edaa08dd24bb",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "708d1e3f0ff2593551a941387e747c0d7ce1cc884e0c5e8fe5f2edaa08dd24bb"
+      ],
+      "package_fee_satoshis": 678.0,
+      "package_size": 225.0
+    },
+    {
+      "txid": "3a462777f7085c113c4ac0a8110d3df74848f7fa0cee7cc3f9f947c58c830d5d",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "3a462777f7085c113c4ac0a8110d3df74848f7fa0cee7cc3f9f947c58c830d5d"
+      ],
+      "package_fee_satoshis": 678.0,
+      "package_size": 226.0
+    },
+    {
+      "txid": "4eb43756a7ce5b7df99cf75e586fe4cbe0f8acd7e9dae54eaab241a71885cd0b",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "4eb43756a7ce5b7df99cf75e586fe4cbe0f8acd7e9dae54eaab241a71885cd0b"
+      ],
+      "package_fee_satoshis": 699.0,
+      "package_size": 233.0
+    },
+    {
+      "txid": "e92112dc6a7c838abc7b3ddf773b845443ed210f40c26da28d7d31c9062bf7a8",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "ce00caf8b7221f4f9a2f5553a6175e1a9bf14f8c3a833000330fd13ec84d573c",
+        "e92112dc6a7c838abc7b3ddf773b845443ed210f40c26da28d7d31c9062bf7a8"
+      ],
+      "package_fee_satoshis": 1338.0,
+      "package_size": 447.0
+    },
+    {
+      "txid": "ce00caf8b7221f4f9a2f5553a6175e1a9bf14f8c3a833000330fd13ec84d573c",
+      "outcome": "selected",
+      "reason": "required_ancestor",
+      "package_txids": [
+        "ce00caf8b7221f4f9a2f5553a6175e1a9bf14f8c3a833000330fd13ec84d573c",
+        "e92112dc6a7c838abc7b3ddf773b845443ed210f40c26da28d7d31c9062bf7a8"
+      ]
+    },
+    {
+      "txid": "1607c34225c44f2a920e09ba3d2e09b011804d6828fab52e4227070fbf0c56de",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "1607c34225c44f2a920e09ba3d2e09b011804d6828fab52e4227070fbf0c56de"
+      ],
+      "package_fee_satoshis": 675.0,
+      "package_size": 226.0
+    },
+    {
+      "txid": "d2cd806e0f0fbaa87fa3d8038cddb5328450ef3de43d3a97dc686c8fc093d60d",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "d2cd806e0f0fbaa87fa3d8038cddb5328450ef3de43d3a97dc686c8fc093d60d"
+      ],
+      "package_fee_satoshis": 1110.0,
+      "package_size": 372.0
+    },
+    {
+      "txid": "c8bd9a8ce797c3551cd7b125a3abadc54f0620ffa11e5c1dba46f60474c37ae8",
+      "outcome": "selected",
+      "reason": "best_incremental_package",
+      "package_txids": [
+        "c8bd9a8ce797c3551cd7b125a3abadc54f0620ffa11e5c1dba46f60474c37ae8"
+      ],
+      "package_fee_satoshis": 3344.0,
+      "package_size": 1661.0
+    }
+  ],
+  "validation": {
+    "label": "prototype_candidate_check",
+    "consensus_validation": false,
+    "bitcoin_consensus_validation": "NOT_PERFORMED",
+    "status": "pass",
+    "duplicate_count": 0,
+    "missing_from_snapshot": [],
+    "ancestor_inclusion_rate": 1.0,
+    "dependency_order_valid": true,
+    "order_violations": [],
+    "conflict_free": true,
+    "conflicts": [],
+    "within_capacity": true,
+    "capacity_limit": 1000000.0,
+    "capacity_unit": "vB",
+    "total_size": 11853.0,
+    "size_reliable": true,
+    "total_fee_satoshis": 63751.0,
+    "total_fee_reliable": true,
+    "undetermined_dependency_txids": [],
+    "incomplete_coverage_disclosed": false,
+    "prototype_checks": [
+      "transaction uniqueness",
+      "membership in the frozen snapshot",
+      "known in-snapshot parent inclusion and order",
+      "known outpoint conflict checks",
+      "capacity against the project vB limit",
+      "fee and virtual-size accounting reliability",
+      "undetermined-dependency disclosure for unavailable inputs"
+    ],
+    "bitcoin_consensus_checks_not_performed": [
+      "script and signature validity",
+      "UTXO availability against the Bitcoin chain tip",
+      "full double-spend / consensus mempool policy",
+      "Bitcoin block weight and consensus block assembly rules",
+      "submission to Bitcoin Core or another consensus node"
+    ],
+    "candidate_kind": "simulated_block_candidate"
+  },
+  "run_id": "c2754067e1134de4b48e6bb2939c251d"
+}

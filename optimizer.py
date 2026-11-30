@@ -33,6 +33,7 @@ def score_block_transactions(
     density_weight: Optional[float] = None,
     latency_weight: Optional[float] = None,
     calibrator: Optional[HybridScoreCalibrator] = None,
+    reuse_existing_scores: bool = False,
 ) -> pd.DataFrame:
     """Score transactions with ML rank + globally calibrated hybrid final_score."""
     rank_w = HYBRID_RANK_WEIGHT if rank_weight is None else rank_weight
@@ -42,7 +43,13 @@ def score_block_transactions(
     lat_w = HYBRID_LATENCY_WEIGHT if latency_weight is None else latency_weight
 
     scored = block_df.copy()
-    scored["rank_score"] = predict_rank(ranker=ranker, df=scored, features=features)
+    have_rank = (
+        reuse_existing_scores
+        and "rank_score" in scored.columns
+        and pd.to_numeric(scored["rank_score"], errors="coerce").notna().any()
+    )
+    if not have_rank:
+        scored["rank_score"] = predict_rank(ranker=ranker, df=scored, features=features)
     scored = compute_hybrid_score(
         scored,
         rank_weight=rank_w,
@@ -95,6 +102,7 @@ def refill_block(
     density_weight: Optional[float] = None,
     latency_weight: Optional[float] = None,
     calibrator: Optional[HybridScoreCalibrator] = None,
+    reuse_existing_scores: bool = False,
 ) -> Tuple[pd.DataFrame, int, float]:
     """
     Refill using hybrid-scored txs from the pool (by txid, not DataFrame index).
@@ -122,6 +130,7 @@ def refill_block(
         density_weight=density_weight,
         latency_weight=latency_weight,
         calibrator=calibrator,
+        reuse_existing_scores=reuse_existing_scores,
     )
     latency_col = "predicted_waittime" if "predicted_waittime" in remaining_pool.columns else "waittime"
 
@@ -163,27 +172,28 @@ def refill_block(
     current_size = float(kept_block_df[size_col].sum())
     byte_budget = max(0.0, float(block_size_limit) - current_size)
 
-    added = []
+    sizes = pd.to_numeric(remaining_pool[size_col], errors="coerce").to_numpy(dtype=float, copy=False)
+    added_idx: list[int] = []
     added_bytes = 0.0
 
-    for _, row in remaining_pool.iterrows():
-        tx_size = float(row[size_col])
+    for index, tx_size in enumerate(sizes):
+        # Same comparisons as the previous row loop, including non-finite sizes.
         if tx_size <= 0:
             continue
         if added_bytes + tx_size > byte_budget:
             continue
         if current_size + tx_size > block_size_limit:
             continue
-        added.append(row)
-        added_bytes += tx_size
-        current_size += tx_size
+        added_idx.append(index)
+        added_bytes += float(tx_size)
+        current_size += float(tx_size)
         if added_bytes >= byte_budget - 1e-9:
             break
 
-    if not added:
+    if not added_idx:
         return kept_block_df.copy(), 0, float(kept_block_df[size_col].sum())
 
-    added_df = pd.DataFrame(added)
+    added_df = remaining_pool.iloc[added_idx]
     final_block = pd.concat([kept_block_df, added_df], ignore_index=True)
 
     return final_block, len(added_df), current_size
@@ -213,6 +223,7 @@ def optimize_miner_with_ranker(
     density_weight: Optional[float] = None,
     latency_weight: Optional[float] = None,
     calibrator: Optional[HybridScoreCalibrator] = None,
+    reuse_existing_scores: bool = False,
 ) -> pd.DataFrame:
     """
     Optimize a miner block with hybrid remove-and-refill flow.
@@ -230,6 +241,7 @@ def optimize_miner_with_ranker(
         density_weight=density_weight,
         latency_weight=latency_weight,
         calibrator=calibrator,
+        reuse_existing_scores=reuse_existing_scores,
     )
 
     n = len(scored_block)
@@ -257,6 +269,7 @@ def optimize_miner_with_ranker(
         density_weight=density_weight,
         latency_weight=latency_weight,
         calibrator=calibrator,
+        reuse_existing_scores=reuse_existing_scores,
     )
 
     if not validate_block_constraints(final_block, block_size_limit, size_col):

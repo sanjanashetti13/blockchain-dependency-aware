@@ -1,0 +1,73 @@
+{
+  "source": "dataforge-labs/bitcoin-mempool-lifecycle",
+  "config": "bitcoin_transaction_lifecycle",
+  "split": "train",
+  "rows": 5785814,
+  "columns": [
+    "run_id",
+    "txid",
+    "first_seen_ts",
+    "pre_existing",
+    "mined_height",
+    "block_observed_ts",
+    "left_pool_ts",
+    "drop_verified",
+    "dwell_seconds_local",
+    "fate",
+    "fee_sat",
+    "vsize",
+    "fee_rate_sat_vb",
+    "tip_at_first_seen",
+    "blocks_waited",
+    "node_first_seen_ts",
+    "rbf_signalled",
+    "ancestor_count",
+    "descendant_count",
+    "ancestor_vsize",
+    "descendant_vsize",
+    "ancestor_fees_sat",
+    "descendant_fees_sat",
+    "effective_fee_rate_sat_vb"
+  ],
+  "important_columns": {
+    "txid": "FOUND",
+    "fee_sat": "FOUND",
+    "vsize": "FOUND",
+    "ancestor_count": "FOUND",
+    "ancestor_fees_sat": "FOUND",
+    "descendant_count": "FOUND",
+    "rbf_signalled": "FOUND"
+  },
+  "coverage": {
+    "txid": {
+      "non_null": 5785814,
+      "rows": 5785814
+    },
+    "fee_sat": {
+      "non_null": 2948207,
+      "rows": 5785814
+    },
+    "vsize": {
+      "non_null": 2948207,
+      "rows": 5785814
+    },
+    "ancestor_count": {
+      "non_null": 2273248,
+      "rows": 5785814
+    },
+    "ancestor_fees_sat": {
+      "non_null": 1315218,
+      "rows": 5785814
+    },
+    "descendant_count": {
+      "non_null": 2273248,
+      "rows": 5785814
+    },
+    "rbf_signalled": {
+      "non_null": 2273248,
+      "rows": 5785814
+    }
+  },
+  "parent_like_columns": [],
+  "parquet": "C:\\KLE\\KLE_Projects\\Blockchain proj docs\\proj edi\\blockchain_ai original(copy)\\datasets\\bitcoin_mempool_lifecycle.parquet"
+}

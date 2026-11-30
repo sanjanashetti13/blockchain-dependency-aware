@@ -102,12 +102,27 @@ def calculate_block_efficiency(
 
 def calculate_miner_incentive(block: pd.DataFrame, fee_col: str = "fee_rate") -> float:
     """
-    Miner incentive metric from notebook consensus section.
+    Legacy notebook metric: sum of the fee_rate column.
 
-    Notebook formula uses total fee_rate sum as revenue proxy.
+    This is not total transaction fees and not miner revenue.
     """
     _require_columns(block, [fee_col])
     return float(block[fee_col].sum())
+
+
+def calculate_total_fee_satoshis(block: pd.DataFrame, fee_col: str = "fee") -> float | None:
+    """
+    Sum source-reported per-transaction fees.
+
+    Returns None when the column is missing or any value is missing or negative,
+    so callers do not present a partial sum as a complete total.
+    """
+    if block is None or block.empty or fee_col not in block.columns:
+        return None
+    fees = pd.to_numeric(block[fee_col], errors="coerce")
+    if fees.isna().any() or (fees < 0).any():
+        return None
+    return float(fees.sum())
 
 
 def summarize_block(

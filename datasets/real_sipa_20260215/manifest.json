@@ -1,0 +1,62 @@
+{
+  "source": "https://bitcoin.sipa.be/mempool_dumps/recent/20260215_60s.dat.xz",
+  "local_file": "data\\sipa_mempool\\20260215_60s.dat.xz",
+  "sha256": "6df4554ce0c221e7df1c42c7f0855fa1451085596cb551f00019f857dd8748fd",
+  "parser_version": "sipa-depgraph-snapshot-1",
+  "snapshot_time_utc": "2026-02-15T00:00:07.406343+00:00",
+  "rows": 15420,
+  "columns": [
+    "txid",
+    "fee",
+    "fee_rate",
+    "size",
+    "vsize",
+    "vsize_vb",
+    "vsize_reliable",
+    "weight",
+    "weight_from_api",
+    "found_at",
+    "input_refs_json"
+  ],
+  "missing_required_columns": [],
+  "fee_nulls": 0,
+  "nonpositive_fees": 0,
+  "vsize_reliable_rows": 15420,
+  "parent_edges": 13781,
+  "known_parent_child_edges": 13781,
+  "transactions_with_complete_inputs": 15420,
+  "transactions_with_partial_inputs": 0,
+  "transactions_with_unavailable_inputs": 0,
+  "unresolved_references": 0,
+  "conflict_groups": 0,
+  "reliable_dependency_selection_possible": true,
+  "parser_report": {
+    "snapshot_time_utc": "2026-02-15T00:00:07.406343+00:00",
+    "timestamp_us": 1771113607406343,
+    "clusters": 1641,
+    "parsed_transactions": 15420,
+    "parent_edges_in_dump": 13781,
+    "rows_for_selection": 15420,
+    "dropped": {
+      "nonpositive_fee": 0,
+      "nonpositive_weight": 0,
+      "descendant_of_dropped": 0
+    },
+    "fee_min_satoshis": 13,
+    "fee_max_satoshis": 53252,
+    "vsize_sum": 4310181,
+    "conflicts_in_dump": null,
+    "conflict_note": "The DepGraph dump has no conflict or outpoint list. Distinct synthetic vouts avoid inventing double-spends. A passing conflict check does not mean the mempool had no conflicts.",
+    "txid_note": "Row identifiers are assigned by this parser. The dump does not contain network transaction ids.",
+    "size_note": "Dump sizes are weight units and are not required to be multiples of 4. vsize_vb is ceil(weight/4).",
+    "source_file": "data\\sipa_mempool\\20260215_60s.dat.xz",
+    "sha256": "6df4554ce0c221e7df1c42c7f0855fa1451085596cb551f00019f857dd8748fd",
+    "parser_version": "sipa-depgraph-snapshot-1"
+  },
+  "not_in_this_file": [
+    "network transaction ids",
+    "distinct per-transaction arrival times",
+    "conflict or replacement lists",
+    "the mined block and its fee, which the base paper uses as its baseline"
+  ]
+}

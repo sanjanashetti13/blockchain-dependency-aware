@@ -57,8 +57,9 @@ def _build_rank_groups(df: pd.DataFrame, strategy: str) -> tuple[List[int], Dict
             groups = [len(df)]
         else:
             work = df.copy()
-            ts = pd.to_datetime(work["found_at"], errors="coerce", utc=True)
-            bucket = (ts.astype("int64") // int(GROUP_TIME_WINDOW_SECONDS * 1e9)).fillna(-1)
+            from leakage_safe import epoch_window_ids
+
+            bucket = pd.Series(epoch_window_ids(work["found_at"], GROUP_TIME_WINDOW_SECONDS), index=work.index).fillna(-1)
             work["_bucket"] = bucket
             groups = work.groupby("_bucket").size().astype(int).tolist()
             groups = [g for g in groups if g > 0] or [len(df)]
