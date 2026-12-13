@@ -168,6 +168,11 @@ def _ingest_disabled() -> bool:
     return os.environ.get("BLOCKCHAIN_AI_DISABLE_INGEST") == "1"
 
 
+def _low_memory_host() -> bool:
+    """Free hosts such as Render's 512 MB instance cannot hold the full saved pool."""
+    return os.environ.get("RENDER") == "true" or os.environ.get("BLOCKCHAIN_AI_LOW_MEMORY") == "1"
+
+
 def _production_cycle_service() -> ComparisonService:
     def raw_snapshot() -> pd.DataFrame:
         return get_hub().state.snapshot()
@@ -481,12 +486,27 @@ def _startup() -> None:
             _cycle_service.stop()
         return
     if not _ingest_disabled():
-        get_hub().start()
-        # The dashboard feed lives in this process. Start it here so a hosted
-        # page is already loading before the browser's first start request.
+        # The second ingest (websocket hub) plus the saved 50k snapshot pushes
+        # a 512 MB host over its limit before the port opens. The dashboard
+        # uses the live feed, capped in live_mempool when RENDER is set.
+        if not _low_memory_host():
+            get_hub().start()
         from live_mempool import LIVE_FEED_TARGET, start_live_feed
 
         start_live_feed(LIVE_FEED_TARGET)
+    _cycle_service = _production_cycle_service()
+    # Live ingestion stays up. Comparison cycles and background scoring stay
+    # stopped until a person explicitly starts them. The page builds a block
+    # only after Freeze and a builder button.
+    if _low_memory_host():
+        threading.Thread(target=_load_models_quiet, name="model-load", daemon=True).start()
+    else:
+        _load_models_quiet()
+        _preload_full_dataset()
+
+
+def _load_models_quiet() -> None:
+    global _regressor, _ranker, _calibrator, _active_features
     try:
         _regressor, _ranker, _calibrator, _active_features = load_active_models()
     except FileNotFoundError:
@@ -496,11 +516,6 @@ def _startup() -> None:
         _ranker = None
         _calibrator = None
         _active_features = list(MODEL_FEATURES)
-    _cycle_service = _production_cycle_service()
-    # Live ingestion stays up. Comparison cycles and background scoring stay
-    # stopped until a person explicitly starts them. The page builds a block
-    # only after Freeze and a builder button.
-    _preload_full_dataset()
 
 
 def _shutdown() -> None:

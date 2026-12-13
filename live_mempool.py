@@ -1774,6 +1774,15 @@ def _enrich_transaction_from_details(txid: str, details: dict) -> dict:
 
 LIVE_FEED_TARGET = 50_000
 LIVE_COUNT_BASELINE = 50_000
+# Render's free instance has 512 MB. The saved 50k snapshot plus a full live
+# pool does not fit, so a hosted process keeps a smaller working set.
+HOSTED_FEED_CAP = 4_000
+
+
+def _hosted_feed_cap() -> int | None:
+    if os.environ.get("RENDER") == "true" or os.environ.get("BLOCKCHAIN_AI_LOW_MEMORY") == "1":
+        return HOSTED_FEED_CAP
+    return None
 
 
 class LiveFeed:
@@ -1980,12 +1989,16 @@ def _flush_feed_snapshot(feed: LiveFeed, *, force: bool = False) -> int:
 def start_live_feed(target: int = LIVE_FEED_TARGET) -> dict[str, Any]:
     """Open at the 50,000 baseline and keep adding real mempool transactions until stopped."""
     global _live_feed
+    cap = _hosted_feed_cap()
+    if cap is not None:
+        target = min(int(target), cap)
     with _live_feed_guard:
         if _live_feed is not None and _live_feed.state == "loading" and _live_feed.thread is not None and _live_feed.thread.is_alive():
             return _live_feed.public()
         feed = LiveFeed(target)
         _live_feed = feed
-        _seed_feed_from_snapshot(feed)
+        if cap is None:
+            _seed_feed_from_snapshot(feed)
         feed.state = "loading"
         feed.thread = threading.Thread(target=_fill_live_feed, args=(feed,), name="live-mempool-feed", daemon=True)
         feed.thread.start()
@@ -1998,9 +2011,11 @@ def resume_live_feed() -> dict[str, Any]:
     with _live_feed_guard:
         feed = _live_feed
         if feed is None:
-            feed = LiveFeed(LIVE_FEED_TARGET)
+            cap = _hosted_feed_cap()
+            feed = LiveFeed(cap if cap is not None else LIVE_FEED_TARGET)
             _live_feed = feed
-            _seed_feed_from_snapshot(feed)
+            if cap is None:
+                _seed_feed_from_snapshot(feed)
         elif feed.state == "loading" and feed.thread is not None and feed.thread.is_alive():
             return feed.public()
         feed.stop.clear()
@@ -2159,10 +2174,13 @@ def _row_is_priced(row: dict) -> bool:
 
 def _merge_membership(feed: LiveFeed, membership: list[str]) -> int:
     added = 0
+    cap = _hosted_feed_cap()
     with feed.lock:
         have = {str(row.get("txid")) for row in feed.rows}
         for txid in membership:
             feed.membership.add(txid)
+            if cap is not None and len(feed.rows) >= cap:
+                continue
             if txid not in have:
                 feed.rows.append({"txid": txid})
                 have.add(txid)
@@ -2340,12 +2358,15 @@ def _row_from_projected_item(item: object) -> dict | None:
 def _install_projected_rows(feed: LiveFeed, rows: list[dict]) -> int:
     """Add host fee rows without replacing a transaction that already has a body."""
     added = 0
+    cap = _hosted_feed_cap()
     with feed.lock:
         index_by_id = {str(row.get("txid")): index for index, row in enumerate(feed.rows) if row.get("txid")}
         for row in rows:
             txid = str(row["txid"])
             feed.membership.add(txid)
             current_index = index_by_id.get(txid)
+            if current_index is None and cap is not None and len(feed.rows) >= cap:
+                continue
             if current_index is None:
                 feed.rows.append(row)
                 index_by_id[txid] = len(feed.rows) - 1
