@@ -482,6 +482,11 @@ def _startup() -> None:
         return
     if not _ingest_disabled():
         get_hub().start()
+        # The dashboard feed lives in this process. Start it here so a hosted
+        # page is already loading before the browser's first start request.
+        from live_mempool import LIVE_FEED_TARGET, start_live_feed
+
+        start_live_feed(LIVE_FEED_TARGET)
     try:
         _regressor, _ranker, _calibrator, _active_features = load_active_models()
     except FileNotFoundError:

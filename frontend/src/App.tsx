@@ -851,6 +851,19 @@ export default function App() {
 
   async function build() {
     if (!liveDataset?.can_build || busy) return;
+    if (!live || live.state === "idle" || live.state === "error") {
+      setRunError(null);
+      try {
+        setLive(await startLiveMempool());
+      } catch (err) {
+        setRunError(err instanceof Error ? err.message : String(err));
+      }
+      return;
+    }
+    if ((live.loaded ?? 0) <= 0 && (live.provider_count ?? 0) <= 0) {
+      setRunError("The mempool is still connecting. Wait until loaded transactions is above 0, then freeze and compare.");
+      return;
+    }
     setBusy(true);
     setRunError(null);
     setLoadedNote(null);
@@ -939,8 +952,12 @@ export default function App() {
                   {busy ? "Building…" : "Freeze and compare"}
                 </button>
               </div>
+            ) : live?.state === "idle" || live?.state === "error" || !live ? (
+              <button type="button" disabled={busy} onClick={() => void build()} className="chain-btn chain-btn-primary mt-4 w-full">
+                Start collecting
+              </button>
             ) : (
-              <button type="button" disabled={!liveDataset?.can_build || busy} onClick={() => void build()} className="chain-btn chain-btn-primary mt-4 w-full">
+              <button type="button" disabled={!liveDataset?.can_build || busy || ((live.loaded ?? 0) <= 0 && (live.provider_count ?? 0) <= 0)} onClick={() => void build()} className="chain-btn chain-btn-primary mt-4 w-full">
                 {busy ? "Building three blocks…" : "Stop and compare"}
               </button>
             )}
